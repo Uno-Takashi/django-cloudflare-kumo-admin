@@ -237,13 +237,12 @@ def test_a_calendar_does_not_move_the_page(goto, library):
     page.goto(page.url + f"{order.pk}/change/")
     page.locator("#payments-group .date-icon").first.click()
     calendar = page.locator(".calendarbox:visible")
-    page.wait_for_function(
-        "box => scrollX === 0 && box.getBoundingClientRect().right <= innerWidth - 8",
-        arg=calendar.element_handle(),
-    )
-    # It stays there.
+    # It is smaller while it opens.
     page.wait_for_timeout(200)
+    page.wait_for_function("box => !box.getAnimations().length", arg=calendar.element_handle())
     assert page.evaluate("scrollX") == 0
+    distance = calendar.evaluate("box => innerWidth - box.getBoundingClientRect().right")
+    assert distance == pytest.approx(8, abs=0.5)
 
 
 def test_a_long_address_does_not_widen_a_column(goto, library, monkeypatch):

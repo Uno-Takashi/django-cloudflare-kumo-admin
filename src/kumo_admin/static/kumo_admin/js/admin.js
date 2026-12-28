@@ -12,15 +12,12 @@
     }
   };
   // For everything that measures the page. Safari does not wait for the stylesheets before it runs this script.
-  const styled = Promise.all(
-    $$('link[rel="stylesheet"]').map(
-      (link) =>
-        link.sheet ??
-        new Promise((resolve) => {
-          for (const type of ['load', 'error']) link.addEventListener(type, resolve);
-        }),
+  const styled = Promise.race([
+    new Promise((resolve) => addEventListener('load', resolve)), // Also when one is switched off
+    Promise.all(
+      $$('link[rel="stylesheet"]').map((link) => link.sheet ?? new Promise((resolve) => link.addEventListener('load', resolve))),
     ),
-  );
+  ]);
 
   const setUpThemeChoice = () => {
     const markThemeChoice = () => {
