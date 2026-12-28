@@ -1,0 +1,7 @@
+{% load i18n kumo_admin %}
+<td class="row-tools">
+  <div>
+    {% if movable %}{% include "kumo_admin/helpers/drag_handle.html" %}{% endif %}
+    {% if cl.kumo.sections %}<button type="button" class="icon-button small" data-row-sections="row-{{ row }}-sections" aria-controls="row-{{ row }}-sections" aria-expanded="false" aria-label="{% translate 'Details' %}: {{ object|object_text }}">{% icon "caret-right" %}</button>{% endif %}
+  </div>
+</td>

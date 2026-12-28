@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load kumo_admin %}
+
+{% block content %}
+{% component "kumo_admin/components/flex.html" %}
+  {% component "kumo_admin/components/navigation.html" with items=periods label="Period" %}{% endcomponent %}
+  {% component "kumo_admin/components/button.html" with href="?print=1" variant="default" icon="printer" %}Print{% endcomponent %}
+  {% component "kumo_admin/components/button.html" with icon="envelope-simple" name="send" value="1" %}Send{% endcomponent %}
+{% endcomponent %}
+{% component "kumo_admin/components/card.html" with title="Goal" title_icon="flag" label="2026" %}
+  {% component "kumo_admin/components/progress.html" with title="Orders" description=description value=goal color="success" %}{% endcomponent %}
+  {% component "kumo_admin/components/separator.html" %}{% endcomponent %}
+  {% component "kumo_admin/components/text.html" %}
+    {% component "kumo_admin/components/icon.html" %}info{% endcomponent %}
+    The goal counts all orders. {% component "kumo_admin/components/link.html" with href="https://example.com/" external=1 %}How we count{% endcomponent %}
+  {% endcomponent %}
+{% endcomponent %}
+{% endblock %}

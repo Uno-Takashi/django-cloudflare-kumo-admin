@@ -1,0 +1,15 @@
+{% load i18n kumo_admin %}
+{% addable_models available_apps as groups %}
+{% if groups %}
+<div class="dropdown" id="add-menu">
+  <button type="button" class="text" id="add-menu-trigger" popovertarget="add-menu-items" aria-haspopup="menu" aria-expanded="false">{% icon "plus" %}<span>{% translate 'Add' %}</span>{% icon "caret-down" "end" %}</button>
+  <div popover id="add-menu-items" role="menu" aria-labelledby="add-menu-trigger">
+    {% for app, models in groups %}
+    <div role="group" aria-label="{{ app }}">
+      <div class="add-menu-group" aria-hidden="true">{{ app }}</div>
+      {% for model in models %}<a role="menuitem" href="{{ model.add_url }}">{% model_icon model %}{{ model.name }}</a>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
