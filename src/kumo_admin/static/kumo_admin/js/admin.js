@@ -81,7 +81,11 @@
         menu.style.visibility = '';
         addEventListener('scroll', follow, { capture: true, signal });
         addEventListener('resize', follow, { signal });
-        document.addEventListener('focusin', ({ target }) => !menu.parentElement.contains(target) && menu.hidePopover(), { signal });
+        // Pressing what cannot have the focus gives it to an element around it. In Safari these are links and buttons too.
+        const leave = ({ target }) => {
+          if (!menu.parentElement.contains(target) && !target.contains(menu)) menu.hidePopover();
+        };
+        document.addEventListener('focusin', leave, { signal });
         menu.addEventListener('beforetoggle', () => listening.abort(), { once: true });
         $('[role="menuitem"]', menu)?.focus();
       },
@@ -936,7 +940,8 @@
       }),
       y: axis('y', isSideways ? places : values, { display: setting('displayYAxis') }),
     };
-    if (!datasets.some((dataset) => axisOf(dataset) === up) && !options.scales?.[up]) delete main[up];
+    const hasOwn = (dataset) => axisOf(dataset) !== up;
+    if (datasets.length && datasets.every(hasOwn) && !options.scales?.[up]) delete main[up];
     const others = datasets
       .map(axisOf)
       .filter((name) => name !== up && unitOf(name))
