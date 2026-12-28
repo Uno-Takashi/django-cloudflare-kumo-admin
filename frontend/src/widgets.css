@@ -153,6 +153,7 @@ input[type="color"] {
 .file-upload,
 .url {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   overflow-wrap: anywhere;
 }
@@ -249,7 +250,7 @@ input[type="file"] {
     background: none;
   }
   /* Beside the field there is no room. */
-  @media (width <= 768px) {
+  @media (width <= 48rem) {
     position: fixed !important;
     inset: 0 !important;
     block-size: fit-content;
@@ -377,7 +378,7 @@ input[type="file"] {
   gap: var(--space-3);
   inline-size: 100%;
 
-  @media (width > 768px) {
+  @media (width > 48rem) {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 
     &.stacked {
@@ -471,7 +472,7 @@ input[type="file"] {
   padding: 0;
   list-style: none;
 
-  @media (width > 768px) {
+  @media (width > 48rem) {
     .selector:not(.stacked) & {
       flex-direction: column;
     }
@@ -486,13 +487,15 @@ input[type="file"] {
     &:hover:not(:disabled) {
       background-color: var(--hover);
     }
-    &:dir(rtl) {
-      transform: rotate(180deg);
+    @media (width > 48rem) {
+      &:dir(rtl) {
+        transform: rotate(180deg);
+      }
     }
     .stacked & {
       transform: rotate(90deg);
     }
-    @media (width <= 768px) {
+    @media (width <= 48rem) {
       transform: rotate(90deg);
     }
   }

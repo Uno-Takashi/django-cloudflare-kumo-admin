@@ -86,17 +86,19 @@
     const filter = $('#nav-filter');
     filter?.addEventListener('input', () => {
       const term = filter.value.trim().toLowerCase();
-      for (const group of $$(':scope > [role="group"]', sidebar)) {
-        let found = false;
-        for (const item of $$('li', group)) {
-          const matches = !term || $$('span', item).some((name) => name.textContent.toLowerCase().includes(term));
-          item.hidden = !matches;
-          found ||= matches;
-        }
-        group.hidden = !found;
-        const details = $('details.nav-group', group);
-        if (details && term && found) details.open = true;
+      const hasTerm = (name) => name.textContent.toLowerCase().includes(term);
+      const named = new Set(); // Entries with the term in their name, and all that lies below them
+      for (const item of $$('li', sidebar)) {
+        const names = $$('span:not(.chip)', item);
+        if (names.slice(0, 1).some(hasTerm) || named.has(item.parentElement.closest('li'))) named.add(item);
+        item.hidden = !named.has(item) && !names.some(hasTerm);
+        const around = item.parentElement.closest('details');
+        if (term && !item.hidden && around) around.open = true;
       }
+      const groups = $$(':scope > [role="group"]', sidebar);
+      for (const group of groups) group.hidden = !$('li:not([hidden])', group);
+      for (const line of $$(':scope > hr', sidebar)) line.hidden = Boolean(term);
+      $('#nav-filter-none').hidden = groups.some((group) => !group.hidden);
     });
   };
 
@@ -104,14 +106,18 @@
   const setUpSidebar = () => {
     const layout = $('#container.with-sidebar');
     if (!layout) return;
-    const narrow = matchMedia('(width <= 768px)');
+    const narrow = matchMedia('(width <= 48rem)');
     // One button is in the header of a phone, the other one at the foot of the sidebar.
     const toggles = $$('#open-sidebar, #toggle-nav-sidebar');
+    const drawer = $('#sidebar', layout);
+    drawer.tabIndex = -1;
     const isOpen = () => (narrow.matches ? layout.hasAttribute('data-drawer') : root.dataset.sidebar !== 'closed');
     const tell = () => toggles.forEach((toggle) => toggle.setAttribute('aria-expanded', String(isOpen())));
     const setOpen = (open) => {
-      if (narrow.matches) layout.toggleAttribute('data-drawer', open);
-      else {
+      if (narrow.matches) {
+        layout.toggleAttribute('data-drawer', open);
+        if (open) drawer.focus();
+      } else {
         root.dataset.sidebar = open ? 'open' : 'closed';
         store('kumo-admin.sidebar', root.dataset.sidebar);
       }
@@ -123,9 +129,12 @@
       layout.removeAttribute('data-drawer');
       tell();
     });
-    document.addEventListener('click', ({ target }) => {
-      if (narrow.matches && isOpen() && !target.closest('#sidebar, #open-sidebar')) setOpen(false);
-    });
+    // The page behind the drawer is covered.
+    for (const type of ['click', 'focusin']) {
+      document.addEventListener(type, ({ target }) => {
+        if (narrow.matches && isOpen() && !target.closest('#sidebar, #open-sidebar')) setOpen(false);
+      });
+    }
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && narrow.matches && isOpen()) {
         setOpen(false);
@@ -426,7 +435,8 @@
     });
   };
 
-  // Tabs: the open one is part of the address, so a link or the way back leads to it.
+  // Tabs: the open one is part of the address, so a link or the way back leads to it. A browser scrolls to an address
+  // that is only the id of a panel, and the message after saving would be out of sight.
   const setUpTabs = () => {
     const slideMark = (from, to) => {
       if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -450,7 +460,7 @@
       const last = $('[aria-selected="true"]', tab.parentElement);
       openTab(tab);
       slideMark(last, tab);
-      history.replaceState(history.state, '', `#${tab.getAttribute('aria-controls')}`);
+      history.replaceState(history.state, '', `#tab=${tab.getAttribute('aria-controls')}`);
     });
     document.addEventListener('keydown', (event) => {
       const list = event.target.closest('[role="tablist"]');
@@ -462,7 +472,7 @@
     });
     const linked = () => {
       try {
-        return document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        return document.getElementById(decodeURIComponent(location.hash.replace(/^#(tab=)?/, '')));
       } catch {
         return null; // Such as "#100%"
       }
@@ -511,35 +521,46 @@
   // A date and its time are two fields.
   const partsOf = (form, name) => [0, 1].map((index) => form.elements.namedItem(`${name}_${index}`)).filter(Boolean);
   const storedFile = (form, name) => {
-    const link = $('p > a', form.elements.namedItem(name).closest('.file-upload'));
+    const box = form.elements.namedItem(name).closest('.file-upload'); // Only around the widget of the admin
+    const link = box && $('p > a', box);
     return link && !form.elements.namedItem(`${name}-clear`)?.checked ? link.textContent : '';
   };
+
+  // Fields for yes and no may be lists. Django sends their values in several forms.
+  const LOGICAL = new Map([['true', true], ['True', true], ['false', false], ['False', false], ['unknown', ''], ['', '']]);
+  const asLogical = (value, choices) => {
+    const isLogical = choices.every((choice) => LOGICAL.has(choice)) && choices.some((choice) => LOGICAL.get(choice));
+    return isLogical ? LOGICAL.get(value) : value;
+  };
+  const valuesOf = (inputs) => inputs.map((input) => input.value);
 
   // Conditions of fields. The server reads the expressions and sends lists: `['==', ['field', 'a'], ['value', 1]]`
   const valueOf = (form, name) => {
     const field = form.elements.namedItem(name);
     if (!field) return partsOf(form, name).map((part) => part.value).filter(Boolean).join(' ');
-    if (field instanceof RadioNodeList) {
-      const inputs = [...field];
-      if (inputs.some((input) => input.type === 'radio')) return field.value;
-      return inputs
-        .filter((input) => (input.type === 'checkbox' ? input.checked : input.value))
-        .map((input) => input.value);
+    const isGroup = field instanceof RadioNodeList;
+    const inputs = isGroup ? [...field] : [field];
+    if (inputs.some((input) => input.type === 'radio')) {
+      return asLogical(inputs.find((input) => input.checked)?.value ?? '', valuesOf(inputs));
+    }
+    // A group may have only one box. The box of a field for yes and no has no value of its own.
+    if (isGroup || (field.type === 'checkbox' && field.hasAttribute('value'))) {
+      return valuesOf(inputs.filter((input) => (input.type === 'checkbox' ? input.checked : input.value)));
     }
     if (field.type === 'checkbox') return field.checked;
     if (field.type === 'file') return field.value || storedFile(form, name);
     if (field.multiple) {
       const isChosen = field.closest('.selector-chosen'); // Everything in this list counts.
-      return [...(isChosen ? field.options : field.selectedOptions)].map((option) => option.value);
+      return valuesOf([...(isChosen ? field.options : field.selectedOptions)]);
     }
-    // Django's field for yes, no and unknown
-    if (field.options?.[0]?.value === 'unknown') return { true: true, false: false }[field.value] ?? '';
-    return field.value;
+    if (field.options) return asLogical(field.value, valuesOf([...field.options]));
+    return form.elements.namedItem(`${name}-none`)?.checked ? '' : field.value; // A colour cannot be empty.
   };
   const isTrue = (value) => (Array.isArray(value) ? value.length > 0 : Boolean(value));
   const areNumbers = (a, b) => [a, b].every((value) => value !== '' && !Number.isNaN(Number(value)));
   const isEqual = (a, b) => {
     if (Array.isArray(a)) return a.includes(String(b));
+    if (typeof a === 'boolean' && typeof b === 'string') return String(a) === b.toLowerCase();
     return String(a) === String(b) || (areNumbers(a, b) && Number(a) === Number(b));
   };
   const isLess = (a, b) => {
@@ -737,6 +758,9 @@
     });
   };
 
+  // Django's guide puts another choice of the colour scheme into the block `branding` of the login page.
+  for (const extra of $$('#branding:has(+ .top-bar) .theme-menu')) extra.remove();
+
   // What Django's scripts build. Select2 does not take over the name of its field.
   const makeAccessible = () => {
     for (const select of $$('select.admin-autocomplete')) {
@@ -769,12 +793,20 @@
   // A canvas knows no variables, so every colour in the options becomes what it is on the page at this moment.
   const inColours = (value, probe) => {
     if (Array.isArray(value)) return value.map((part) => inColours(part, probe));
-    if (value && Object.getPrototypeOf(value) === Object.prototype) {
+    if (isPlain(value)) {
       return Object.fromEntries(Object.entries(value).map(([key, part]) => [key, inColours(part, probe)]));
     }
     if (typeof value !== 'string' || !/^(?:var|color-mix|light-dark)\(/.test(value)) return value;
     probe.style.color = value;
     return getComputedStyle(probe).color;
+  };
+  // Own options win, one by one. The others keep what the theme sets.
+  const isPlain = (value) => Boolean(value) && Object.getPrototypeOf(value) === Object.prototype;
+  const merge = (ours, own) => {
+    if (own === undefined) return ours;
+    if (!isPlain(ours) || !isPlain(own)) return own;
+    const names = Object.keys({ ...ours, ...own });
+    return Object.fromEntries(names.map((name) => [name, name in own ? merge(ours[name], own[name]) : ours[name]]));
   };
   // A line through the points that the tooltip describes
   const crosshair = {
@@ -789,10 +821,14 @@
       ctx.stroke();
     },
   };
+  // A line needs two values. One without neighbours is a point.
+  const isMissing = (value) => Number.isNaN(Number(isPlain(value) ? (value.y ?? NaN) : (value ?? NaN)));
+  const radiusOf = ({ dataset: { data }, dataIndex }) =>
+    isMissing(data[dataIndex - 1]) && isMissing(data[dataIndex + 1]) ? 3 : 0;
   const LINE = {
     borderWidth: 2,
     borderJoinStyle: 'round',
-    pointRadius: 0,
+    pointRadius: radiusOf,
     pointHoverRadius: 4,
     pointHoverBackgroundColor: ({ dataset }) => dataset.borderColor,
     pointHoverBorderColor: ({ dataset }) => dataset.borderColor,
@@ -828,13 +864,8 @@
     const options = JSON.parse(canvas.dataset.options);
     const setting = (name) => datasets.find((dataset) => name in dataset)?.[name];
     const suffix = setting('suffixYAxis');
-    const axis = (name, defaults) => {
-      const own = options.scales?.[name];
-      const ticks = { color: 'var(--muted-foreground)', padding: 8, ...defaults.ticks, ...own?.ticks };
-      return { ...defaults, ...own, ticks };
-    };
+    const axis = (name, { ticks, ...defaults }) => merge({ ...defaults, ticks: { padding: 8, ...ticks } }, options.scales?.[name]);
     const text = { color: 'var(--foreground)' };
-    const quiet = { color: 'var(--muted-foreground)' };
     const line = { color: 'var(--color-kumo-hairline)' };
     const rtl = root.dir === 'rtl';
     return {
@@ -849,28 +880,31 @@
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         ...options,
-        plugins: {
-          legend: {
-            display: datasets.length > 1,
-            position: 'top',
-            align: 'start',
-            rtl,
-            labels: { ...quiet, usePointStyle: true, pointStyle: 'circle', boxWidth: 7, boxHeight: 7 },
+        plugins: merge(
+          {
+            legend: {
+              display: datasets.length > 1,
+              position: 'top',
+              align: 'start',
+              rtl,
+              labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 7, boxHeight: 7 },
+            },
+            tooltip: {
+              enabled: canvas.dataset.tooltip !== 'false',
+              rtl,
+              usePointStyle: true,
+              boxPadding: 4,
+              padding: 8,
+              backgroundColor: 'var(--card)',
+              borderColor: 'var(--border)',
+              borderWidth: 1,
+              titleColor: text.color,
+              bodyColor: text.color,
+              footerColor: text.color,
+            },
           },
-          tooltip: {
-            enabled: canvas.dataset.tooltip !== 'false',
-            rtl,
-            usePointStyle: true,
-            boxPadding: 4,
-            padding: 8,
-            backgroundColor: 'var(--card)',
-            borderColor: 'var(--border)',
-            borderWidth: 1,
-            titleColor: text.color,
-            bodyColor: text.color,
-          },
-          ...options.plugins,
-        },
+          options.plugins,
+        ),
         scales: {
           ...options.scales,
           x: axis('x', {
@@ -899,7 +933,12 @@
   const drawChart = (canvas) => {
     const probe = canvas.parentElement.appendChild(document.createElement('span'));
     probe.style.transition = 'none'; // Otherwise the colour is still the one before.
-    const chart = new Chart(canvas, inColours(configOf(canvas), probe));
+    Object.assign(Chart.defaults, inColours({ color: 'var(--muted-foreground)', borderColor: 'var(--color-kumo-hairline)' }, probe));
+    const { data, ...config } = configOf(canvas);
+    const settings = inColours(config, probe);
+    // With forced colours all series would look the same.
+    probe.style.forcedColorAdjust = 'none';
+    const chart = new Chart(canvas, { ...settings, data: inColours(data, probe) });
     probe.remove();
     canvas.dataset.drawn = 'true';
     return Object.assign(canvas, { chart }).chart;
@@ -907,14 +946,48 @@
   const drawCharts = async () => {
     const charts = $$('canvas[data-chart]');
     if (!charts.length) return;
-    await load(charts[0].dataset.script);
+    const { fontFamily } = getComputedStyle(document.body);
+    // A canvas does not draw its texts again when their font arrives.
+    const font = document.fonts.load(`12px ${fontFamily}`).catch(() => {});
+    await Promise.all([load(charts[0].dataset.script), font]);
     Object.assign(Chart.defaults, { animation: false, locale: root.lang });
-    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.font.family = fontFamily;
     let drawn = charts.map(drawChart);
     document.addEventListener('kumo-admin:themechange', () => {
       for (const chart of drawn) chart.destroy();
       drawn = charts.map(drawChart);
     });
+  };
+
+  // The buttons of a form cover a field below them. Safari leaves it there if it is in the window at all.
+  const keepFocusInSight = () => {
+    const footer = $('.form-footer');
+    const measure = () => {
+      const height = getComputedStyle(footer).position === 'sticky' ? footer.offsetHeight : 0;
+      root.style.setProperty('--form-footer', `${height}px`);
+    };
+    if (footer) new ResizeObserver(measure).observe(footer);
+    document.addEventListener('keyup', ({ key }) => {
+      const active = document.activeElement;
+      if (key === 'Tab' && active.closest('#content form')) active.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
+  // Django's script opens calendars and clocks beside their field, even if the window ends there.
+  const keepCalendarsInSight = () => {
+    const gap = 8;
+    const opened = new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        target.style.translate = '';
+        const { left, right } = target.getBoundingClientRect();
+        const move = Math.max(Math.min(root.clientWidth - gap - right, 0), gap - left);
+        if (right > left && move) target.style.translate = `${move}px`;
+      }
+    });
+    new MutationObserver((changes) => {
+      const added = changes.flatMap(({ addedNodes }) => [...addedNodes]);
+      for (const node of added) if (node.matches?.('.calendarbox, .clockbox')) opened.observe(node);
+    }).observe(document.body, { childList: true });
   };
 
   // Sizes from Python. A `style` attribute would need a weaker policy.
@@ -943,6 +1016,8 @@
   setUpStackedInlines();
   $$('[data-ordering-field]').forEach(setUpRowOrder);
   keepAccessible();
+  keepFocusInSight();
+  keepCalendarsInSight();
   document.addEventListener('DOMContentLoaded', () => {
     setSizes();
     drawCharts();

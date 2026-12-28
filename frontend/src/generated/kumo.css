@@ -75,7 +75,7 @@
 /* Badge */
 :where(.chip) {
   @apply inline-flex w-fit flex-none shrink-0 items-center justify-self-start gap-1 rounded-full px-2 py-0.5 text-xs/4 font-medium whitespace-nowrap;
-  &:where(:not([data-variant])) {
+  &:where(:is(:not([data-variant]), [data-variant="secondary"])) {
     @apply bg-kumo-badge-secondary text-kumo-badge-neutral-subtle;
   }
   &:where([data-variant="primary"]) {
@@ -294,7 +294,7 @@
 
 /* Sidebar, heading */
 :where(#branding) {
-  @apply flex h-[58px] items-center border-b border-kumo-line px-3;
+  @apply flex items-center border-b border-kumo-line px-3;
 }
 
 /* Sidebar, footer */
@@ -316,7 +316,7 @@
 }
 
 /* Sidebar, badge */
-:where(#nav-sidebar .chip:not([data-variant])) {
+:where(#nav-sidebar .chip:is(:not([data-variant]), [data-variant="secondary"])) {
   @apply inline-flex shrink-0 items-center rounded-full border border-dashed border-kumo-line px-1.5 py-0.5 text-[11px]/none font-medium text-kumo-strong select-none;
 }
 

@@ -73,10 +73,11 @@ def test_a_dark_page_is_light_on_paper(goto, library, path, system):
 
 def test_filled_parts_are_on_paper(goto):
     """Browsers print a background only if the page asks for that."""
-    page = goto("library/book/")
-    page.emulate_media(media="print")
-    for part in (page.get_by_role("link", name="Add book"), page.locator("tbody input[type=checkbox]").first):
-        expect(part).to_have_css("print-color-adjust", "exact")
+    data.fill()
+    for path, part in (("shop/order/", "tbody .chip"), ("shop/order/add/", "main input[type=checkbox]")):
+        page = goto(path)
+        page.emulate_media(media="print")
+        expect(page.locator(part).first).to_have_css("print-color-adjust", "exact")
 
 
 def test_the_colours_of_a_legend_are_on_paper(goto, configure):
@@ -166,7 +167,83 @@ def test_the_marked_result_of_the_search_in_forced_colours(forced):
     assert option.evaluate("e => getComputedStyle(e).outlineStyle") == "solid"
 
 
+def test_fields_show_the_focus_in_forced_colours(forced, library):
+    page = forced(f"library/book/{library.pk}/change/")
+    author = "select[name=author] + .select2"
+    fields = {
+        "input[name=title]": "input[name=title]",
+        "select[name=translator]": "select[name=translator]",
+        "textarea[name=summary]": "textarea[name=summary]",
+        "#id_genres_from": ".selector-available",
+        f"{author} .select2-selection": f"{author} .select2-selection",
+    }
+    page.evaluate("document.querySelectorAll('details').forEach((details) => (details.open = true))")
+    expect(page.locator(author)).to_be_visible()
+    for field, frame in fields.items():
+        page.locator(field).first.focus()
+        expect(page.locator(frame).first).to_have_css("outline-style", "solid")
+        expect(page.locator(frame).first).to_have_css("outline-width", "2px")
+        page.evaluate("document.activeElement.blur()")
+        expect(page.locator(frame).first).not_to_have_css("outline-width", "2px")
+
+
+def test_the_marked_option_of_select2_in_forced_colours(forced, library):
+    page = forced(f"library/book/{library.pk}/change/")
+    color, background = page.evaluate(SELECTED)
+    page.locator("select[name=author] + .select2").click()
+    page.locator(".select2-search__field").press("ArrowDown")
+    option = page.locator(".select2-results__option--highlighted")
+    expect(option).to_have_css("color", color)
+    expect(option).to_have_css("background-color", background)
+
+
+def test_what_only_a_screen_needs_is_not_printed(goto, library):
+    page = goto(f"library/book/{library.pk}/change/")
+    expect(page.locator("select[name=author] + .select2")).to_be_visible()
+    page.emulate_media(media="print")
+    expect(page.locator(".select2-container").first).to_be_hidden()
+    expect(page.locator("select[name=author]")).to_be_visible()
+    page.emulate_media(media="screen")
+    data.fill()
+    page = goto("shop/order/")
+    expect(page.locator("tbody .row-actions").first).to_be_visible()
+    page.emulate_media(media="print")
+    expect(page.locator("tbody .row-actions").first).to_be_hidden()
+
+
 def test_the_buttons_of_a_form_do_not_cover_a_printed_page(goto, library):
     page = goto(f"library/book/{library.pk}/change/")
     page.emulate_media(media="print")
     assert page.locator(".form-footer").evaluate("e => getComputedStyle(e).position") == "static"
+
+
+def test_a_printed_list_is_not_cut_off(goto):
+    data.fill()
+    page = goto("shop/order/")
+    page.set_viewport_size({"width": 720, "height": 1000})
+    page.emulate_media(media="print")
+    expect(page.locator(".table").first).to_have_css("overflow-x", "visible")
+    heads, cells = (page.locator(f"#result_list > {part} > tr").first for part in ("thead", "tbody"))
+    assert heads.locator("> :visible").count() == cells.locator("> :visible").count() == 5
+    for buttons in (".actions", "#changelist-filter-button", ".object-tools"):
+        expect(page.locator(buttons).first).to_be_hidden()
+
+
+def test_series_of_a_chart_can_be_told_apart_in_forced_colours(forced, configure):
+    configure(DASHBOARD_CALLBACK="example.dashboard.dashboard")
+    data.fill()
+    page = forced("")
+    page.reload()
+    chart = page.get_by_role("img", name="Orders by week")
+    expect(chart).to_have_attribute("data-drawn", "true")
+    first, second = chart.evaluate("canvas => canvas.chart.data.datasets.map((set) => set.borderColor)")
+    assert first != second
+
+
+def test_the_chosen_tab_can_be_read_in_forced_colours(forced):
+    page = forced("shop/order/add/")
+    chosen = page.get_by_role("tab", selected=True)
+    color, background = page.evaluate(SELECTED)
+    expect(chosen).to_have_css("color", color)
+    expect(chosen).to_have_css("background-color", background)
+    assert chosen.evaluate("tab => getComputedStyle(tab, '::before').content") == "none"

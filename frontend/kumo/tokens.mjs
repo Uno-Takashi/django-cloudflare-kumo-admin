@@ -21,7 +21,11 @@ function blocks(folder, name) {
   }, found);
 }
 
-export const tokens = (folder) => [blocks(folder, 'kumo-binding.css'), blocks(folder, 'theme-kumo.css')].join('\n\n');
+// Texts grow with the size that somebody has chosen in the browser.
+const inRem = (css) => css.replace(/(--text-\w+): (\d+)px;/g, (_, name, size) => `${name}: ${size / 16}rem;`);
+
+export const tokens = (folder) =>
+  inRem([blocks(folder, 'kumo-binding.css'), blocks(folder, 'theme-kumo.css')].join('\n\n'));
 
 // The lightness of the tokens that are grey: `{ 'color-kumo-canvas': [98.75, 10], ... }`, for the light and the dark
 // scheme. White and what is transparent has none.

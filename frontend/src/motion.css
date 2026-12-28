@@ -106,7 +106,7 @@ dialog.sheet {
         opacity var(--time) var(--fold),
         content-visibility var(--time) allow-discrete;
     }
-    /* Afterwards nothing is cut off, such as the ring around a field. */
+    /* The content can have the focus at once. Afterwards nothing is cut off, such as the ring around a field. */
     &[open]::details-content {
       block-size: auto;
       overflow: visible;
@@ -114,7 +114,6 @@ dialog.sheet {
       transition:
         block-size var(--time) var(--fold),
         opacity var(--time) var(--fold),
-        content-visibility var(--time) allow-discrete,
         overflow 0s var(--time) allow-discrete;
     }
   }
@@ -137,14 +136,14 @@ summary::after,
 /* The sidebar, once the page has been drawn */
 html[data-ready] {
   #container.with-sidebar {
-    @media (width > 768px) {
+    @media (width > 48rem) {
       transition: grid-template-columns var(--sidebar-motion);
 
       :is(#branding, #sidebar) {
         transition: inline-size var(--sidebar-motion);
       }
     }
-    @media (width <= 768px) {
+    @media (width <= 48rem) {
       &::before {
         transition:
           opacity var(--sidebar-motion),
@@ -154,6 +153,10 @@ html[data-ready] {
         transition:
           translate var(--sidebar-motion),
           visibility var(--sidebar-motion);
+      }
+      /* Visible at once, because it gets the focus. */
+      &[data-drawer] > #sidebar {
+        transition: translate var(--sidebar-motion);
       }
     }
   }

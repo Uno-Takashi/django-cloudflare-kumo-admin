@@ -36,15 +36,17 @@
     --tw-ring-color: var(--color-kumo-danger);
   }
 }
-/* An iPhone zooms into a field with a smaller text. */
-@media (pointer: coarse) and (width <= 48rem) {
-  :where(input, textarea, select) {
-    font-size: 1rem;
-  }
-}
 /* Safari draws a search field in its own way. */
 input[type="search"] {
   appearance: none;
+
+  &::-webkit-search-cancel-button {
+    appearance: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    background: url("../img/x.svg") center / contain no-repeat;
+    cursor: pointer;
+  }
 }
 :where(textarea, input[type="range"]) {
   vertical-align: top;

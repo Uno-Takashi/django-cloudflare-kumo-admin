@@ -55,7 +55,7 @@ fieldset.module {
     align-items: start;
     gap: var(--space-5) var(--space-4);
 
-    @media (width > 768px) {
+    @media (width > 48rem) {
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
 
@@ -83,6 +83,10 @@ fieldset.module {
 .fieldset-tabs {
   > [role="tablist"] {
     margin: var(--space-2) var(--space-3);
+  }
+  /* An address that opens a tab shows the tabs, too. */
+  > [role="tabpanel"] {
+    scroll-margin-block-start: 4.5rem;
   }
   > [role="tabpanel"] > fieldset > .fieldset-heading {
     position: absolute;
@@ -151,6 +155,11 @@ fieldset.module {
   overflow-wrap: anywhere;
   white-space: pre-line;
 
+  /* A column gets room for its longest word, so that no number breaks. */
+  td & {
+    overflow-wrap: break-word;
+  }
+
   > p {
     white-space: normal;
   }
@@ -197,7 +206,7 @@ form[data-compressed] {
       }
     }
   }
-  @media (width > 768px) {
+  @media (width > 48rem) {
     .form-row:not(.form-multiline) > .form-field:not(.checkbox-row, [hidden]) {
       display: grid;
       grid-template-columns: minmax(0, 14rem) minmax(0, 42rem);
@@ -242,7 +251,7 @@ form[data-compressed] {
   padding-block: var(--space-3);
   border-image: linear-gradient(var(--border) 1px, var(--card) 0) fill 0 / 0 / 0 100vw;
 
-  @media screen and (width > 768px) {
+  @media screen and (width > 48rem) {
     position: sticky;
     inset-block-end: 0;
   }
@@ -380,7 +389,7 @@ form[data-compressed] {
     }
   }
   /* Without handles, titles and links the first column is empty. */
-  .table:not(:has(.original > :is(.drag-handle, p > :not(.sr-only)))) > table > * > tr > .original {
+  .table:not(:has(.original > .drag-handle, .original > p > :not(.sr-only))) > table > * > tr > .original {
     inline-size: 1px;
     padding: 0;
 
@@ -391,12 +400,15 @@ form[data-compressed] {
   .control {
     min-inline-size: 8rem;
 
-    /* The table scrolls sideways instead of squeezing the two lists. */
+    /* The table scrolls sideways instead of squeezing a field with buttons beside it, or the two lists. */
+    &:has(> .related-widget-wrapper > a) {
+      min-inline-size: 16rem;
+    }
     &:has(.selector) {
       min-inline-size: 15rem;
     }
     &:has(.selector:not(.stacked)) {
-      @media (width > 768px) {
+      @media (width > 48rem) {
         min-inline-size: 36rem;
       }
     }

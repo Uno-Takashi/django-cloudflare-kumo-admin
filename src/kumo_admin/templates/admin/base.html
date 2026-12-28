@@ -49,7 +49,7 @@
       </nav>
       {% endblock %}
       {% endif %}
-      {% if environment %}<span{% badge_attributes environment.tone %} id="environment">{{ environment.title }}</span>{% endif %}
+      {% if environment %}<span{% badge_attributes environment.tone %} id="environment" title="{{ environment.title }}">{{ environment.title }}</span>{% endif %}
       <div class="header-tools">
       {% if has_permission %}
       {% block nav-global %}{% endblock %}
