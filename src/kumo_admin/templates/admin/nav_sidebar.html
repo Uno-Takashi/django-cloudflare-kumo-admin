@@ -3,6 +3,7 @@
 <div class="nav-filter-box">
   <input type="search" id="nav-filter" placeholder="{% translate 'Start typing to filter…' %}" aria-label="{% translate 'Filter navigation items' %}">
 </div>
+<p id="nav-filter-none" class="nav-heading" role="status" hidden>{% translate 'No results' %}</p>
 {% endif %}
 {% for group in sidebar_navigation %}
   {% if group.separator and not forloop.first %}<hr>{% endif %}

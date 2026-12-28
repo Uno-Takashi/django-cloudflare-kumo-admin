@@ -105,6 +105,7 @@ function buildPictures(icons) {
     ['left', 'caretleft', grey],
     ['right', 'caretright', grey],
     ['down-bold', 'caretdownbold', grey],
+    ['x', 'x', grey],
     ['right-bold', 'caretrightbold', grey],
     ['add', 'plus', grey],
     ['change', 'pencilsimple', grey],

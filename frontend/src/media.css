@@ -1,3 +1,10 @@
+/* An iPhone zooms into a field with a smaller text. */
+@media (pointer: coarse) and (width <= 48rem) {
+  :is(input:not([type="submit"]), textarea, select) {
+    font-size: 1rem !important;
+  }
+}
+
 /* Paper, and the contrast themes of a system, in which a browser takes away backgrounds and shadows. */
 @media print {
   /* Browsers print a background only if the page asks for that. */
@@ -10,6 +17,17 @@
   ::after {
     transition: none !important;
   }
+  /* Django loads the styles of Select2 only for screens, where the script puts it in place of a list. */
+  .select2-container,
+  /* Buttons have no use on paper. */
+  :is(.header-tools, #open-sidebar, .object-tools, .submit-row, .actions, #changelist-filter, #changelist-filter-button),
+  :is(.row-actions, .row-tools, .action-checkbox, .action-checkbox-column, .related-widget-wrapper-link, .datetimeshortcuts) {
+    display: none !important;
+  }
+  /* What scrolls on a screen is cut off on paper. */
+  .table {
+    overflow: visible;
+  }
 }
 
 @media (forced-colors: active) {
@@ -17,14 +35,25 @@
       .text, .link, .plain, .icon-button, [role="menuitem"], [role="option"], [role="tab"], .brand, .datetimeshortcuts *, :focus-visible
     ),
   :is(.chip, .card, #changelist-form, .page-tabs, [role="tablist"], .command-button),
-  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, .search-field, .affixes):not(:focus-visible),
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, .search-field, .affixes, .select2-selection):not(
+      :focus-visible, .search-field input, .affixes input, .selector input, .selector select
+    ),
   :is(dialog, [popover], .select2-dropdown, .calendarbox, .clockbox, .selector-available, .selector-chosen) {
     outline: 1px solid ButtonBorder;
     outline-offset: -1px;
   }
-  /* Kumo shows the focus with a shadow. */
-  :focus-visible {
+  #nav-sidebar h3 {
+    border-color: Canvas;
+  }
+  /* Kumo shows the focus with a shadow. A frame around a field shows it for the field. */
+  :focus-visible,
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus,
+  :is(.search-field, .affixes):focus-within,
+  :is(.selector-available, .selector-chosen):has(:is(input, select):focus) {
     outline: 2px solid Highlight !important;
+  }
+  :is(.search-field, .affixes, .selector) :is(input, select):is(:focus, :focus-visible) {
+    outline: none !important;
   }
   :is(.chart-legend-indicator, .tracker-item) {
     forced-color-adjust: none;
@@ -34,6 +63,9 @@
   }
   :is(.page-tabs, [role="tablist"]) > :is([aria-current="page"], [aria-selected="true"]),
   .pages [aria-current="page"] {
+    &::before {
+      content: none;
+    }
     color: HighlightText !important;
     background-color: Highlight !important;
     forced-color-adjust: none;
@@ -42,7 +74,12 @@
       forced-color-adjust: auto;
     }
   }
-  :is([role="option"][aria-selected="true"], .select2-results__option--highlighted),
+  .select2-results__option--highlighted.select2-results__option--highlighted {
+    color: HighlightText !important;
+    background-color: Highlight !important;
+    forced-color-adjust: none;
+  }
+  [role="option"][aria-selected="true"],
   :is(.filter, .calendar) .selected > a {
     outline: 2px solid Highlight;
     outline-offset: -2px;

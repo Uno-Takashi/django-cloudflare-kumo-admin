@@ -197,7 +197,7 @@
     font-weight: 400;
     text-align: start;
 
-    &:not(.action-checkbox, .row-tools, .row-actions) {
+    &:is(td):not(.action-checkbox, .row-tools, .row-actions) {
       min-inline-size: 6rem;
     }
     &.nowrap {
@@ -369,9 +369,10 @@ dialog.sheet {
   background-color: var(--card);
   box-shadow: 0 0 0 1px var(--border), 0 0 2rem rgb(0 0 0 / 0.1);
 
+  flex-direction: column;
+
   &[open] {
     display: flex;
-    flex-direction: column;
   }
   > header {
     padding: var(--space-4);
@@ -512,6 +513,9 @@ dialog.sheet {
   margin-block-start: var(--space-5);
 }
 
+.table:has(.row-actions) {
+  scroll-padding-inline-end: 6rem;
+}
 /* The actions of a row stay in sight while a wide table scrolls. A cell covers what lies below it, so it repeats the
    colour of the row. */
 .row-actions {

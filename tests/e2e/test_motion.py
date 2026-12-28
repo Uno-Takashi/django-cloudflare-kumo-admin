@@ -128,3 +128,20 @@ def test_nothing_moves_with_reduced_motion(watched, goto, path, action):
     watched.emulate_media(reduced_motion="reduce")
     page = goto(path)
     assert moves(page, action) == {}
+
+
+def test_a_dialog_keeps_its_form_while_it_disappears(goto):
+    page = goto("shop/order/")
+    sheet = page.locator("#changelist-filter-sheet")
+    for number, dialog in enumerate(page.locator("dialog").all()):
+        dialog.evaluate("dialog => { dialog.showModal(); dialog.close(); dialog.style.display = 'flex'; }")
+        assert dialog.evaluate("dialog => getComputedStyle(dialog).flexDirection") == "column", number
+        dialog.evaluate("dialog => dialog.removeAttribute('style')")
+    expect(sheet).to_be_hidden()
+
+
+def test_a_field_has_the_focus_while_its_part_still_opens(goto, library):
+    page = goto(f"library/book/{library.pk}/change/")
+    field = page.locator("#id_summary")
+    field.evaluate("field => { field.closest('details').open = true; field.focus(); }")
+    expect(field).to_be_focused()

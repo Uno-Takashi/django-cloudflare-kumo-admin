@@ -68,7 +68,7 @@
     --control-height: 2.25rem;
     --card-padding: 1rem;
 
-    @media (width > 768px) {
+    @media (width > 48rem) {
       --gutter: 2rem;
     }
     @media (width >= 80rem) {

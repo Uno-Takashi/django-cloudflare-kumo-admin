@@ -10,6 +10,11 @@
     border-radius: var(--radius);
     outline: none;
     box-shadow: 0 0 0 1px var(--border);
+
+    @media (forced-colors: active) {
+      outline: 1px solid ButtonBorder;
+      outline-offset: -1px;
+    }
   }
   /* Two classes, because Select2 has stronger rules for text from right to left. */
   .select2-selection.select2-selection--single {

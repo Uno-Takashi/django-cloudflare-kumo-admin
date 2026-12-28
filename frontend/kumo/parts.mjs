@@ -90,7 +90,7 @@ export const parts = [
     select: '.chip',
     axes: {
       variant: {
-        secondary: without('[data-variant]'),
+        secondary: ':is(:not([data-variant]), [data-variant="secondary"])',
         primary: '[data-variant="primary"]',
         outline: '[data-variant="outline"]',
         beta: '[data-variant="beta"]',
@@ -220,11 +220,11 @@ export const parts = [
     pick: /^<div class="absolute/,
     without: /neutral-850/,
   },
-  { name: 'Sidebar, heading', select: '#branding', element: () => sidebar, pick: /data-sidebar="header"/, only: /^(?:flex|items|h-|border|px)/ },
+  { name: 'Sidebar, heading', select: '#branding', element: () => sidebar, pick: /data-sidebar="header"/, only: /^(?:flex|items|border|px)/ },
   { name: 'Sidebar, footer', select: '.sidebar-footer', element: () => sidebar, pick: /data-sidebar="footer"/, only: /^(?:flex|items|h-|border)/ },
   { name: 'Sidebar, group', select: ':is(#nav-sidebar h3, .nav-heading)', element: () => sidebar, pick: /text-kumo-subtle/, only: /^(?:font|text)/ },
   { name: 'Sidebar, item', select: ':is(#nav-sidebar li > a, #nav-sidebar li > details > summary, #nav-sidebar .nav-text)', element: () => sidebar, pick: /data-sidebar="menu-button"/, without: /^bg|hover/ },
-  { name: 'Sidebar, badge', select: '#nav-sidebar .chip:not([data-variant])', element: () => sidebar, pick: /data-sidebar="menu-badge"/ },
+  { name: 'Sidebar, badge', select: '#nav-sidebar .chip:is(:not([data-variant]), [data-variant="secondary"])', element: () => sidebar, pick: /data-sidebar="menu-badge"/ },
   { name: 'Meter', select: '.progress', element: () => h(Meter, { label: 'Load', value: 40 }), pick: /bg-kumo-fill/, without: /relative/ },
   { name: 'Empty', select: '.empty', element: () => h(Empty, { title: 'None' }), without: /^(?:border|rounded|bg|flex|items)/ },
   {

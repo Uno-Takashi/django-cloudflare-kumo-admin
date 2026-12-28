@@ -107,6 +107,44 @@ def test_filter_of_the_sidebar(goto, configure):
     expect(groups.get_by_role("link", name="Users")).to_be_visible()
 
 
+def test_the_filter_of_the_sidebar_opens_what_is_folded(goto, configure):
+    copies = {"title": "Copies", "link": "/copies/"}
+    stock = {"title": "Stock", "link": "#", "items": [copies, {"title": "Loans", "link": "/loans/"}]}
+    group = {"title": "Library", "collapsible": True, "items": [stock, {"title": "Books", "link": "/books/"}]}
+    configure(SIDEBAR={"show_search": True, "navigation": [group]})
+    page = goto()
+    sidebar, field = page.locator("#nav-sidebar"), page.locator("#nav-filter")
+    nothing = page.get_by_text("No results", exact=True)
+    field.fill("loan")
+    expect(sidebar.get_by_role("link", name="Loans")).to_be_visible()
+    expect(sidebar.get_by_text("Copies")).to_be_hidden()
+    expect(nothing).to_be_hidden()
+    field.fill("stock")
+    expect(sidebar.get_by_role("link", name="Copies")).to_be_visible()
+    expect(sidebar.get_by_text("Books")).to_be_hidden()
+    field.fill("zebra")
+    expect(nothing).to_be_visible()
+    field.fill("")
+    expect(sidebar.get_by_role("link", name="Books")).to_be_visible()
+    expect(nothing).to_be_hidden()
+
+
+@pytest.mark.parametrize("width", [800, 1280])
+def test_the_way_to_a_record_with_a_long_name(goto, library, width):
+    library.title = "The Strange Case of Dr Jekyll and Mr Hyde and Other Tales of Terror, " * 2
+    library.save()
+    page = goto()
+    page.set_viewport_size({"width": width, "height": 800})
+    page = goto(f"library/book/{library.pk}/change/")
+    entries = page.locator(".breadcrumbs > li:visible")
+    links = [link.bounding_box()["width"] for link in entries.locator("a").all()]
+    assert len(links) == (1 if width == 800 else 3)
+    assert min(links) >= 28
+    last = entries.last.bounding_box()
+    assert last["width"] >= 60
+    assert last["x"] + last["width"] <= page.locator("#environment, .header-tools").first.bounding_box()["x"]
+
+
 def test_the_tests_notice_violations_of_the_policy(goto):
     if VERSION < (6, 0):
         pytest.skip("Django has no policy")
