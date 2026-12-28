@@ -1,0 +1,81 @@
+/* Short names for Kumo's variables, and what Kumo has no variable for. */
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+@layer theme {
+  :root {
+    color-scheme: light;
+
+    --background: var(--color-kumo-canvas);
+    --foreground: var(--text-color-kumo-default);
+    --muted-foreground: var(--text-color-kumo-subtle);
+    --card: var(--color-kumo-base);
+    --elevated: var(--color-kumo-elevated);
+    --border: var(--color-kumo-line);
+    --hairline: var(--color-kumo-fill);
+    --hover: var(--color-kumo-tint);
+    --selected: var(--color-kumo-fill);
+    --primary: var(--color-kumo-brand);
+    --primary-foreground: #fff;
+    --link: var(--text-color-kumo-link);
+    --ring: var(--color-kumo-brand);
+
+    /* Colours of text */
+    --danger: var(--text-color-kumo-danger);
+    --success: var(--text-color-kumo-success);
+    --warning: var(--text-color-kumo-warning);
+    --info: var(--text-color-kumo-info);
+
+    /* Buttons in a colour. Kumo's own are too light for white text. */
+    --danger-fill: color-mix(in oklch, var(--color-kumo-danger), black 10%);
+    --success-fill: color-mix(in oklch, var(--color-kumo-badge-green), black 15%);
+    --warning-fill: color-mix(in oklch, var(--color-kumo-warning), black 28%);
+    --info-fill: var(--color-kumo-badge-blue);
+
+    /* Series of charts */
+    --chart-1: #4290f0;
+    --chart-2: #c4860a;
+    --chart-3: #e8649d;
+    --chart-4: #0f8a4b;
+    --chart-5: #8d58ee;
+    --chart-6: #d3602a;
+    --chart-7: #12a594;
+    --chart-8: #e5484d;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --radius: var(--radius-lg);
+    --radius-full: 9999px;
+
+    --text-normal: var(--text-base);
+    --text-quiet: var(--text-sm);
+    --text-small: var(--text-xs);
+
+    --curve: cubic-bezier(0.4, 0, 0.2, 1);
+    --sidebar-curve: cubic-bezier(0.77, 0, 0.175, 1);
+    --sidebar-motion: 250ms var(--sidebar-curve);
+
+    --header-height: 3.625rem;
+    --sidebar-width: 16.25rem;
+    --rail-width: 3.5625rem;
+    --gutter: 1rem;
+    --control-height: 2.25rem;
+    --card-padding: 1rem;
+
+    @media (width > 768px) {
+      --gutter: 2rem;
+    }
+    @media (width >= 80rem) {
+      --gutter: 2.75rem;
+    }
+  }
+  [data-mode="dark"] {
+    color-scheme: dark;
+  }
+}

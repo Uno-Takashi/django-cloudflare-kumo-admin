@@ -1,0 +1,22 @@
+{
+  "name": "django-cloudflare-kumo-admin-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Builds the assets that ship inside the Python package.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "@cloudflare/kumo": "2.22.0",
+    "@fontsource-variable/inter": "6.0.1",
+    "@phosphor-icons/core": "2.1.1",
+    "@phosphor-icons/react": "2.1.10",
+    "@tailwindcss/node": "4.3.5",
+    "chart.js": "4.6.4",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  }
+}

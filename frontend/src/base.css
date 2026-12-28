@@ -1,0 +1,63 @@
+/* A small reset. The content of a project keeps the margins of the browser. */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border: 0 solid;
+}
+html {
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+  /* The bar at the top and the buttons below a form would cover the field that gets the focus. */
+  scroll-padding-block: calc(var(--header-height) + var(--space-4)) 5rem;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-normal);
+  line-height: 1.5;
+  color: var(--foreground);
+  background-color: var(--background);
+}
+:where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol, pre, fieldset):where(:not(.contents *)) {
+  margin: 0;
+}
+:where(h4, h5, h6) {
+  font-size: inherit;
+  font-weight: 600;
+}
+:where(img, svg, canvas, video) {
+  vertical-align: middle;
+}
+/* Not for icons: a column of the table would leave them no room in Firefox and Safari. */
+:where(img, svg:not(.icon), canvas, video) {
+  max-inline-size: 100%;
+}
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+:where(th) {
+  text-align: start;
+}
+:where(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+}
+:where(b, strong) {
+  font-weight: 500;
+}
+:where(a) {
+  color: var(--link);
+}
+:where(summary) {
+  cursor: pointer;
+}
+:where(hr) {
+  block-size: 1px;
+  margin-block: var(--space-3);
+  background-color: var(--border);
+}

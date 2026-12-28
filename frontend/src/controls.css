@@ -1,0 +1,199 @@
+/* Fields as Django writes them, where Kumo's components have several elements or a script. */
+
+:where(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="color"],
+      [type="submit"],
+      [type="reset"],
+      [type="button"],
+      [type="image"],
+      [type="hidden"]
+    ),
+    textarea,
+    select
+  ) {
+  inline-size: 100%;
+  margin: 0;
+  text-align: start;
+
+  &::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  /* A field that cannot be changed still says something. */
+  &:where(:disabled) {
+    color: var(--muted-foreground);
+    -webkit-text-fill-color: currentColor;
+    background-color: var(--elevated);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  &:where([aria-invalid="true"]) {
+    --tw-ring-color: var(--color-kumo-danger);
+  }
+}
+/* An iPhone zooms into a field with a smaller text. */
+@media (pointer: coarse) and (width <= 48rem) {
+  :where(input, textarea, select) {
+    font-size: 1rem;
+  }
+}
+/* Safari draws a search field in its own way. */
+input[type="search"] {
+  appearance: none;
+}
+:where(textarea, input[type="range"]) {
+  vertical-align: top;
+}
+:where(textarea) {
+  block-size: auto;
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+:where(select:not([multiple])) {
+  appearance: none;
+  padding-inline-end: var(--space-8);
+  text-overflow: ellipsis;
+  background-image: url("../img/select.svg");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 1rem;
+
+  &:where(:dir(rtl)) {
+    background-position: left 0.625rem center;
+  }
+}
+:where(option, optgroup) {
+  color: var(--foreground);
+  background-color: var(--color-kumo-control);
+}
+
+/* Check boxes, radio buttons and switches */
+input:is([type="checkbox"], [type="radio"]) {
+  appearance: none;
+  display: inline-block;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  @media (forced-colors: active) {
+    appearance: auto;
+
+    &::before {
+      content: none !important;
+    }
+  }
+}
+input[type="checkbox"]:not([role="switch"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / 0.75rem no-repeat;
+}
+input[type="checkbox"]:not([role="switch"]):checked::before {
+  background-image: url("../img/check.svg");
+}
+input[type="checkbox"]:not([role="switch"]):indeterminate::before {
+  background-image: url("../img/minus.svg");
+}
+[data-mode="dark"] input[type="checkbox"]:not([role="switch"]) {
+  &:checked::before {
+    background-image: url("../img/check-dark.svg");
+  }
+  &:indeterminate::before {
+    background-image: url("../img/minus-dark.svg");
+  }
+}
+input[type="radio"]:checked::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem;
+  background-color: var(--card);
+  border-radius: 50%;
+}
+input[type="checkbox"][role="switch"]::before {
+  content: "";
+}
+
+/* A slider: a rail with a part that is filled. The script tells how much, as a number from 0 to 1. */
+input[type="range"] {
+  --to: right;
+  --filled: calc(0.5rem + (100% - 1rem) * var(--part, 0));
+  --rail: linear-gradient(to var(--to), var(--primary) var(--filled), var(--color-kumo-fill) 0);
+  appearance: none;
+  inline-size: 100%;
+  block-size: 1.25rem;
+  margin: 0;
+  cursor: pointer;
+  background: none;
+  outline: none;
+
+  &:dir(rtl) {
+    --to: left;
+  }
+  &::-webkit-slider-runnable-track {
+    block-size: 0.5rem;
+    background: var(--rail);
+    border-radius: var(--radius-full);
+  }
+  &::-moz-range-track {
+    block-size: 0.5rem;
+    background: var(--rail);
+    border-radius: var(--radius-full);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: -0.25rem;
+    background-color: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--color-kumo-shadow-edge), 0 1px 3px 1px var(--color-kumo-shadow-drop);
+  }
+  &::-moz-range-thumb {
+    inline-size: 1rem;
+    block-size: 1rem;
+    background-color: #fff;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--color-kumo-shadow-edge), 0 1px 3px 1px var(--color-kumo-shadow-drop);
+  }
+  &:focus-visible {
+    border-radius: var(--radius);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    appearance: auto;
+  }
+}
+
+/* The button of a file field, as a small secondary one */
+::file-selector-button {
+  block-size: 1.625rem;
+  margin-inline-end: var(--space-3);
+  padding-inline: var(--space-2);
+  font-family: inherit;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+::file-selector-button:hover {
+  background-color: var(--hover);
+}

@@ -1,0 +1,23 @@
+/* The whole stylesheet: a reset, Kumo's tokens, the rules that come from its components, and the theme. A project's
+   stylesheet, which is in no layer, wins over all of them. The build puts Tailwind's own tokens in front. */
+@layer theme, base, kumo, admin;
+
+@import "./generated/fonts.css";
+@import "./generated/tokens.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+@import "./generated/kumo.css" layer(kumo);
+@import "./controls.css" layer(admin);
+@import "./looks.css" layer(admin);
+@import "./frame.css" layer(admin);
+@import "./lists.css" layer(admin);
+@import "./forms.css" layer(admin);
+@import "./widgets.css" layer(admin);
+@import "./pages.css" layer(admin);
+@import "./components.css" layer(admin);
+@import "./bridge.css" layer(admin);
+@import "./motion.css" layer(admin);
+@import "./media.css" layer(admin);
+@import "./select2.css";
+
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));

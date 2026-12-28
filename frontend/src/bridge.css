@@ -1,0 +1,141 @@
+/* Markup that Django, its scripts and other apps generate. Our own templates do not need this file. It covers what
+   they cannot change, and keeps the pages of other apps usable that were written for Django's own stylesheet. */
+
+:root {
+  /* The names that stylesheets for the admin use. */
+  --primary-fg: var(--primary-foreground);
+  --body-fg: var(--foreground);
+  --body-bg: var(--background);
+  --body-quiet-color: var(--muted-foreground);
+  --body-medium-color: var(--foreground);
+  --body-loud-color: var(--foreground);
+  --header-color: var(--foreground);
+  --header-branding-color: var(--foreground);
+  --header-bg: var(--card);
+  --header-link-color: var(--foreground);
+  --breadcrumbs-fg: var(--muted-foreground);
+  --breadcrumbs-link-fg: var(--muted-foreground);
+  --breadcrumbs-bg: var(--card);
+  --link-fg: var(--link);
+  --link-hover-color: var(--link);
+  --link-selected-fg: var(--link);
+  --hairline-color: var(--color-kumo-hairline);
+  --border-color: var(--border);
+  --error-fg: var(--danger);
+  --message-success-bg: var(--color-kumo-success-tint);
+  --message-warning-bg: var(--color-kumo-warning-tint);
+  --message-error-bg: var(--color-kumo-danger-tint);
+  --darkened-bg: var(--elevated);
+  --selected-bg: var(--hover);
+  --selected-row: var(--hover);
+  --button-fg: var(--primary-foreground);
+  --button-bg: var(--primary);
+  --button-hover-bg: var(--color-kumo-brand-hover);
+  --default-button-bg: var(--primary);
+  --default-button-hover-bg: var(--color-kumo-brand-hover);
+  --close-button-bg: var(--selected);
+  --close-button-hover-bg: var(--hover);
+  --delete-button-bg: var(--danger-fill);
+  --delete-button-hover-bg: color-mix(in oklch, var(--danger-fill), black 10%);
+  --object-tools-fg: var(--foreground);
+  --object-tools-bg: var(--card);
+  --object-tools-hover-bg: var(--hover);
+}
+
+.hidden,
+#content .hidden,
+.empty-form,
+body .admin-autocomplete.hidden {
+  display: none;
+}
+/* Not `span.clear`, the way back from "Select all". */
+:is(br, div).clear {
+  display: none;
+}
+
+/* `ol` since Django 6.1; before that a `div` with "›" between the links. */
+div.breadcrumbs {
+  display: block;
+  line-height: 3rem;
+
+  > a {
+    display: inline;
+  }
+}
+
+.errornote:not([role="alert"]) {
+  padding: var(--space-3) var(--space-4);
+  color: var(--danger);
+  background-color: var(--color-kumo-danger-tint);
+  border-radius: var(--radius);
+}
+.errorlist {
+  padding: 0;
+  font-size: var(--text-quiet);
+  color: var(--danger);
+  list-style: none;
+}
+.field-errors {
+  color: var(--danger);
+}
+:is(.help, .helptext) ul {
+  padding-inline-start: var(--space-4);
+}
+.messagelist > li {
+  padding: var(--space-3) var(--space-4);
+  color: var(--info);
+  background-color: var(--color-kumo-info-tint);
+  border-radius: var(--radius);
+}
+
+/* Links that other apps use as buttons */
+.object-tools > li > a:not(.button),
+.cancel-link:not(.button),
+.closelink:not(.button),
+.deletelink:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  block-size: var(--control-height);
+  padding-inline: var(--space-3);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--foreground);
+  white-space: nowrap;
+  background-color: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--border);
+
+  &:hover {
+    background-color: var(--hover);
+  }
+}
+.deletelink:not(.button) {
+  color: var(--danger);
+}
+
+/* Forms on pages without own templates: password reset, other apps */
+form:not([id]) > fieldset.module,
+form:not([id]) > div > fieldset.module {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Icons that Django writes as images. The files are named by their start, because their names may contain a hash. */
+img[src*="/admin/img/icon-yes"],
+img[src*="/admin/img/icon-no"],
+img[src*="/admin/img/icon-unknown"] {
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+img[src*="/admin/img/icon-yes"] {
+  content: url("../img/yes.svg");
+}
+img[src*="/admin/img/icon-no"] {
+  content: url("../img/no.svg");
+}
+img[src*="/admin/img/icon-unknown"] {
+  content: url("../img/unknown.svg");
+}
