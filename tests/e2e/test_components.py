@@ -212,6 +212,15 @@ def test_the_tooltip_of_series_with_different_places(page, configure, goto):
     assert hover(page, line, 0, 2) == [["A", "Apr", "4"], ["B", "Apr", "6"]]
 
 
+def test_a_page_that_is_left_before_its_charts_are_drawn(page, goto):
+    page.route("**/chart*.js", lambda route: route.abort())
+    with page.expect_event("requestfailed"):
+        goto()
+    page.wait_for_timeout(300)
+    assert [problem for problem in page.problems if "load" not in problem and "resource" not in problem] == []
+    page.problems.clear()
+
+
 def test_a_chart_that_fails_leaves_the_others(page, configure, goto):
     options = {"scales": {"x": {"type": "time"}}}
     configure(DASHBOARD_CALLBACK=lambda *args: {**dashboard(*args), "from_zero": options})
