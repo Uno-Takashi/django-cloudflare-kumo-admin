@@ -125,6 +125,7 @@ class ManyFieldsForm(forms.ModelForm):
         ("main == 7", lambda page: page.locator("[name=main]").check()),
         ("agreed == true", lambda page: page.locator("[name=agreed]").select_option("True")),
         ("agreed == 'True'", lambda page: page.locator("[name=agreed]").select_option("True")),
+        ("'True' == agreed", lambda page: page.locator("[name=agreed]").select_option("True")),
         ("agreed == false", lambda page: page.locator("[name=agreed]").select_option("False")),
         ("color", lambda page: page.get_by_label("No colour").uncheck()),
     ],
@@ -143,6 +144,17 @@ def test_conditions_with_unusual_fields(goto, library, monkeypatch, condition, a
     expect(page.locator("#id_summary")).to_be_hidden()
     act(page)
     expect(page.locator("#id_summary")).to_be_visible()
+
+
+def test_a_box_whose_value_comes_from_the_address(goto, order, monkeypatch):
+    conditions = {"cancel_reason": "express == true", "tracking_code": "express == false"}
+    monkeypatch.setattr(django_admin.site._registry[Order], "conditional_fields", conditions)
+    page = goto("shop/order/add/?express=1")
+    expect(page.locator("#id_cancel_reason")).to_be_visible()
+    expect(page.locator("#id_tracking_code")).to_be_hidden()
+    page.locator("#id_express").uncheck()
+    expect(page.locator("#id_cancel_reason")).to_be_hidden()
+    expect(page.locator("#id_tracking_code")).to_be_visible()
 
 
 def test_a_condition_with_date_and_time(goto, order, monkeypatch):

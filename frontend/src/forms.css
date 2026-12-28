@@ -79,14 +79,14 @@ fieldset.module {
 .form-tabs > [role="tablist"] {
   margin-block-end: var(--space-5);
 }
+/* An address that opens a tab shows the tabs, too. */
+:is(.form-tabs, .fieldset-tabs) > [role="tabpanel"] {
+  scroll-margin-block-start: 4.5rem;
+}
 /* The name of a tab is the heading of its fieldset. */
 .fieldset-tabs {
   > [role="tablist"] {
     margin: var(--space-2) var(--space-3);
-  }
-  /* An address that opens a tab shows the tabs, too. */
-  > [role="tabpanel"] {
-    scroll-margin-block-start: 4.5rem;
   }
   > [role="tabpanel"] > fieldset > .fieldset-heading {
     position: absolute;
@@ -155,8 +155,9 @@ fieldset.module {
   overflow-wrap: anywhere;
   white-space: pre-line;
 
-  /* A column gets room for its longest word, so that no number breaks. */
+  /* A column gets room for its longest word, so that no number breaks, but not for a long address. */
   td & {
+    max-inline-size: 20rem;
     overflow-wrap: break-word;
   }
 

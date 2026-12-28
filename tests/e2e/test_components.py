@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from django.contrib.auth import get_user_model
 from example.dashboard import dashboard
@@ -68,6 +70,88 @@ def test_a_value_without_neighbours_is_a_point(page, configure, goto):
     radius = "canvas => canvas.chart.getDatasetMeta(0).data.map(point => point.options.radius)"
     assert line.evaluate(radius)[0] > 0
     assert line.evaluate(radius)[2:] == [0, 0]
+
+
+def test_a_chart_loads_only_the_letters_it_needs(page):
+    expect(page.get_by_role("img", name="Orders by week")).to_have_attribute("data-drawn", "true")
+    fonts = "performance.getEntriesByType('resource').filter(({ name }) => name.endsWith('.woff2')).length"
+    assert page.evaluate(fonts) == 1
+
+
+def test_a_stylesheet_that_arrives_late(watched, configure, goto):
+    """Safari does not wait for it before it runs the script."""
+
+    def answer(route):
+        time.sleep(0.4)
+        route.continue_()
+
+    navigation = [{"items": [{"title": f"Page {number}", "link": f"/{number}/"} for number in range(60)]}]
+    navigation[0]["items"].append({"title": "Start", "link": "/admin/"})
+    configure(DASHBOARD_CALLBACK="example.dashboard.dashboard", SIDEBAR={"navigation": navigation})
+    data.fill()
+    watched.route("**/kumo-admin.css", answer)
+    page = goto()
+    line = page.get_by_role("img", name="Orders by week")
+    expect(line).to_have_attribute("data-drawn", "true")
+    look = """canvas => {
+        const { ctx, width, data } = canvas.chart;
+        return [ctx.font, width === canvas.clientWidth, data.datasets[0].borderColor];
+    }"""
+    font, is_as_wide, color = line.evaluate(look)
+    assert "Inter" in font
+    assert is_as_wide
+    assert color != "rgb(0, 0, 0)"
+    expect(page.locator("#nav-sidebar").get_by_role("link", name="Start")).to_be_in_viewport()
+
+
+RADIUS = "canvas => canvas.chart.getDatasetMeta(0).data.map(point => point.options.radius)"
+
+
+@pytest.mark.parametrize(
+    "dataset",
+    [
+        {"data": {"a": 1, "b": 2}},
+        {"data": [{"x": "a", "sold": 1}, {"x": "b", "sold": 2}], "parsing": {"yAxisKey": "sold"}},
+    ],
+)
+def test_a_line_without_gaps_has_no_points(page, configure, goto, dataset):
+    configure(DASHBOARD_CALLBACK=lambda *args: {**dashboard(*args), "orders": {"datasets": [dataset]}})
+    line = goto().get_by_role("img", name="Orders by week")
+    expect(line).to_have_attribute("data-drawn", "true")
+    assert line.evaluate(RADIUS) == [0, 0]
+
+
+def test_own_options_for_the_points(page, configure, goto):
+    options = {"elements": {"point": {"radius": 5}}}
+    configure(DASHBOARD_CALLBACK=lambda *args: {**dashboard(*args), "from_zero": options})
+    line = goto().get_by_role("img", name="Orders by week")
+    expect(line).to_have_attribute("data-drawn", "true")
+    assert set(line.evaluate(RADIUS)) == {5}
+    assert line.evaluate("canvas => canvas.chart.getDatasetMeta(0).dataset.options.borderWidth") == 2
+
+
+def test_bars_that_lie_have_their_labels(page, configure, goto):
+    data = {
+        "labels": ["Emma", "Persuasion"],
+        "datasets": [{"label": "Sold", "data": [3, 4], "suffixYAxis": "kg"}],
+    }
+    options = {"indexAxis": "y"}
+    configure(DASHBOARD_CALLBACK=lambda *args: {**dashboard(*args), "orders": data, "from_zero": options})
+    page = goto()
+    # The example has this chart as a line. The script reads the kind of the chart from the page.
+    page.route(
+        "**/admin/",
+        lambda route: route.fulfill(
+            response=(answer := route.fetch()),
+            body=answer.text().replace('data-type="line"', 'data-type="bar"'),
+        ),
+    )
+    page.reload()
+    bars = page.get_by_role("img", name="Orders by week")
+    expect(bars).to_have_attribute("data-drawn", "true")
+    labels = "(canvas, axis) => canvas.chart.scales[axis].ticks.map((tick) => tick.label)"
+    assert bars.evaluate(labels, "y") == ["Emma", "Persuasion"]
+    assert bars.evaluate(labels, "x")[0] == "0 kg"
 
 
 def test_own_options_keep_the_colours_of_the_theme(page, configure, goto):
