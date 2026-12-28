@@ -129,16 +129,18 @@ def test_the_filter_of_the_sidebar_opens_what_is_folded(goto, configure):
     expect(nothing).to_be_hidden()
 
 
-@pytest.mark.parametrize("width", [800, 1280])
-def test_the_way_to_a_record_with_a_long_name(goto, library, width):
+@pytest.mark.parametrize(("width", "is_open", "steps"), [(800, True, 1), (800, False, 3), (1280, True, 3)])
+def test_the_way_to_a_record_with_a_long_name(goto, library, width, is_open, steps):
     library.title = "The Strange Case of Dr Jekyll and Mr Hyde and Other Tales of Terror, " * 2
     library.save()
     page = goto()
     page.set_viewport_size({"width": width, "height": 800})
+    if not is_open:
+        page.locator("#toggle-nav-sidebar").click()
     page = goto(f"library/book/{library.pk}/change/")
     entries = page.locator(".breadcrumbs > li:visible")
     links = [link.bounding_box()["width"] for link in entries.locator("a").all()]
-    assert len(links) == (1 if width == 800 else 3)
+    assert len(links) == steps
     assert min(links) >= 28
     last = entries.last.bounding_box()
     assert last["width"] >= 60

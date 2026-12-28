@@ -404,9 +404,9 @@ body {
     &:not(:last-child) {
       min-inline-size: 3.5rem;
     }
-    /* Beside the sidebar there is only room for the last step. */
+    /* In a narrow bar there is only room for the last two. */
     &:not(:nth-last-child(-n + 2)) {
-      @media (48rem < width <= 60rem) {
+      @container (width < 24rem) {
         display: none;
       }
     }
@@ -448,6 +448,11 @@ body {
 .top-bar > nav {
   flex: 1;
   min-inline-size: 0;
+
+  /* On a phone the steps scroll. */
+  @media (width > 48rem) {
+    container-type: inline-size;
+  }
 }
 
 /* Sidebar */
