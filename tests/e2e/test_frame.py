@@ -175,3 +175,17 @@ def test_the_colour_scheme_beside_the_picture_of_the_login_page(watched, live_se
         assert not picture["x"] <= tools["x"] + tools["width"] / 2 <= picture["x"] + picture["width"], (
             language
         )
+
+
+def test_a_menu_is_never_seen_at_another_place(goto):
+    page = goto()
+    # The browser may show the menu before this event, which gives it its place. The window hears it first.
+    page.evaluate("""() => {
+        const menu = document.querySelector('#user-menu');
+        addEventListener('toggle', () => (window.lookBefore = getComputedStyle(menu).visibility), true);
+    }""")
+    page.get_by_role("button", name="Account").click()
+    menu = page.locator("#user-menu")
+    expect(menu).to_have_css("visibility", "visible")
+    assert page.evaluate("lookBefore") == "hidden"
+    assert menu.bounding_box()["x"] > 900
