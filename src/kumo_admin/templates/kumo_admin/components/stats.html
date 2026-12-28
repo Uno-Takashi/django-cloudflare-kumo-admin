@@ -1,0 +1,3 @@
+{% load kumo_admin %}{% if items %}<dl class="stats{% if class %} {{ class }}{% endif %}">
+{% for item in items %}<div><dt>{% if item.icon %}{% icon item.icon %}{% endif %}{{ item.title }}</dt><dd><strong>{{ item.value }}</strong>{% if item.note %} <small>{{ item.note }}</small>{% endif %}</dd></div>
+{% endfor %}</dl>{% endif %}
