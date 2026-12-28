@@ -1,0 +1,23 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/), the versions follow
+[Semantic Versioning](https://semver.org/). Only a major version changes what the
+[public interface](https://github.com/Uno-Takashi/django-cloudflare-kumo-admin/blob/main/specs/001-kumo-admin-theme/contracts/public-api.md) promises.
+
+## Unreleased
+
+The first version.
+
+- Theme for all pages of the Django admin in the look of Cloudflare's dashboard, with the components of Kumo 2.22, light and dark
+- Menus, dialogs, tabs, folding parts and the sidebar move as in Kumo, and stay still with reduced motion
+- An accent out of Tailwind's colours or of your own, with readable text in both schemes
+- Django 5.2, 6.0 and 6.1, Python 3.10 to 3.15, PyPy
+- Chrome, Firefox and Safari
+- Settings for branding, colours, sidebar and tabs; command search
+- Options for lists, forms and inlines; actions with permissions and dialogs; 23 filters; widgets
+- Components and charts for own pages
+- Arabic, Chinese (simplified and traditional), French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian and
+  Spanish, besides English; right-to-left layout
+- Pages are printed with dark text on white. In the contrast themes of a system the current entries can be told
+- A preview of the example project as static pages
+- Works with a Content Security Policy that allows only nonces
