@@ -173,7 +173,7 @@ function buildNotices() {
     ['@kurkle/color', '`chart.umd.min.js`', ...ofPackage('@kurkle/color')],
   ].map(
     ([name, used, version, file]) =>
-      `## ${`${name} ${version}`.trim()}\n\nPart of ${used}.\n\n\`\`\`text\n${readFileSync(file, 'utf8').trim()}\n\`\`\`\n`,
+      `## ${`${name} ${version}`.trim()}\n\nPart of ${used}.\n\n\`\`\`text\n${readFileSync(file, 'utf8').replaceAll('\r\n', '\n').trim()}\n\`\`\`\n`,
   );
   writeFileSync(
     target('THIRD_PARTY_NOTICES.md'),
