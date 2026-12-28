@@ -1,0 +1,358 @@
+/* What a component of Kumo does in more than one element, or with its script. */
+
+.sr-only,
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.flips:dir(rtl) {
+  transform: scaleX(-1);
+}
+:root:not([data-mode="dark"]) .dark-only,
+:root[data-mode="dark"] .light-only {
+  display: none;
+}
+.danger {
+  color: var(--danger);
+}
+.quiet {
+  color: var(--muted-foreground);
+}
+.small.quiet {
+  font-size: var(--text-quiet);
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Kumo's buttons and fields show the focus with their ring. This is for the others. */
+:where(a:not(.button, .icon-button), summary, [tabindex], .plain, .brand):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+:is([role="option"], [role="tab"], .page-tabs > a, #nav-sidebar a, summary):focus-visible {
+  outline-offset: -2px;
+}
+[role="menuitem"]:focus {
+  outline: none;
+}
+
+/* Icons are as large as the text. */
+.icon {
+  flex-shrink: 0;
+  inline-size: 1em;
+  block-size: 1em;
+  fill: currentColor;
+
+  &.small {
+    font-size: 0.875rem;
+  }
+  &.large {
+    font-size: 1.5rem;
+  }
+}
+.link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Buttons */
+:is(button, .button, input):where([type="submit"], [type="reset"], [type="button"], :not(input)):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:is(button, .button, input:is([type="submit"], [type="reset"], [type="button"])):where(
+    :not(.icon-button, .plain, [role="menuitem"], [role="option"], [role="tab"], .brand)
+  ) {
+  justify-content: center;
+  white-space: nowrap;
+  text-decoration: none;
+
+  /* An icon has less room beside it than the text. */
+  &:where(:not(.small, .large)):has(> .icon:first-child) {
+    padding-inline-start: 0.625rem;
+  }
+  &.small:has(> .icon:first-child) {
+    padding-inline-start: 0.375rem;
+  }
+  &.large:has(> .icon:first-child) {
+    padding-inline-start: 0.875rem;
+  }
+  &:active:not(:disabled) {
+    filter: brightness(0.97);
+  }
+}
+/* Kumo's emphasised buttons: a gloss at the upper edge, on two elements there and on one here. The gloss ends above the
+   text, which would have too little contrast on it. */
+:is(button, .button, input:is([type="submit"], [type="reset"], [type="button"])):where(
+    :not(
+      .outlined, .text, .link, .icon-button, .plain, [role="menuitem"], [role="option"], [role="tab"], .brand, .datetimeshortcuts *, .selector *, .calendarbox *, .clockbox *
+    )
+  ) {
+  --tone: var(--primary);
+  --gloss: 15%;
+  color: #fff;
+  background-color: var(--tone);
+  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--tone), white var(--gloss)), var(--tone) 30%);
+
+  --tw-inset-shadow: inset 0 1px 0 0 color-mix(in oklch, var(--tone), white 30%);
+  --tw-ring-color: color-mix(in oklch, var(--tone), black 10%);
+
+  &[data-variant="danger"] {
+    --tone: var(--danger-fill);
+  }
+  &[data-variant="success"] {
+    --tone: var(--success-fill);
+  }
+  &[data-variant="warning"] {
+    --tone: var(--warning-fill);
+  }
+  &[data-variant="info"] {
+    --tone: var(--info-fill);
+  }
+  &:hover:not(:disabled) {
+    --gloss: 30%;
+  }
+  &:disabled {
+    color: #fff;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+/* The other colours, for buttons with a ring or with text only */
+:is(.outlined, .text, .link, .icon-button) {
+  &[data-variant="danger"]:not(:disabled) {
+    color: var(--danger);
+  }
+  &[data-variant="success"] {
+    color: var(--success);
+  }
+  &[data-variant="warning"] {
+    color: var(--warning);
+  }
+  &[data-variant="info"] {
+    color: var(--info);
+  }
+}
+.icon-button {
+  font-size: 1.125rem;
+  line-height: 1;
+  text-decoration: none;
+
+  &.small {
+    font-size: 1rem;
+  }
+  &.large {
+    font-size: 1.25rem;
+  }
+}
+/* Buttons that do not look like one */
+.plain,
+.brand,
+.datetimeshortcuts button,
+.selector-chooseall,
+.selector-clearall,
+.selector-chooser button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.chip {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 2rem;
+  block-size: 2rem;
+  overflow: hidden;
+  font-size: var(--text-quiet);
+  font-weight: 500;
+  color: var(--color-kumo-badge-neutral-subtle, var(--foreground));
+  background-color: var(--color-kumo-badge-secondary);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--border);
+
+  > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
+
+[role="alert"] {
+  flex-wrap: wrap;
+
+  &[data-variant="success"] {
+    color: var(--success);
+    background-color: var(--color-kumo-success-tint);
+  }
+  > .icon {
+    block-size: 1.375em;
+  }
+  > strong {
+    flex: 1;
+    min-inline-size: 1px; /* With 0 it would share its line with the section. */
+    line-height: 1.375;
+    overflow-wrap: anywhere;
+  }
+  > section {
+    flex-basis: 100%;
+
+    .icon ~ & {
+      padding-inline-start: 1.75rem; /* Below the text, not below the icon */
+    }
+  }
+  :is(a, .errorlist) {
+    color: inherit;
+  }
+}
+
+kbd {
+  font-family: inherit;
+  font-size: var(--text-small);
+  color: var(--muted-foreground);
+}
+
+/* Menus. Their items are buttons or links. */
+.dropdown {
+  display: inline-block;
+
+  > [popover] {
+    position: fixed;
+    inset: auto;
+    max-block-size: min(24rem, 70dvh);
+    max-inline-size: min(24rem, calc(100vw - 1rem));
+    min-inline-size: 9rem;
+    margin: 0.375rem 0;
+    padding: 0.375rem;
+    overflow-y: auto;
+    text-align: start;
+    white-space: normal;
+    border: 0;
+
+    &:not(:popover-open) {
+      display: none;
+    }
+  }
+}
+[role="menuitem"] {
+  inline-size: 100%;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:not([data-variant="danger"]) {
+    color: var(--foreground);
+
+    > .icon:first-child {
+      color: var(--muted-foreground);
+    }
+  }
+  > .chosen {
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-4);
+    box-sizing: content-box;
+    visibility: hidden;
+  }
+  &[aria-current="true"] > .chosen {
+    visibility: visible;
+  }
+}
+
+/* What folds shows it with an arrow. */
+summary {
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+summary:where(#container *, dialog *):where(:not(.contents *, .plain)) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  &::after {
+    content: "";
+    flex-shrink: 0;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-inline-start: auto;
+    background: url("../img/down-bold.svg") center / contain no-repeat;
+  }
+}
+details[open] > summary::after {
+  rotate: 180deg;
+}
+
+/* Dialogs that open with `showModal()` */
+dialog {
+  padding: 0;
+  border: 0;
+
+  &::backdrop {
+    background-color: color-mix(in oklch, var(--color-kumo-recessed) 80%, transparent);
+  }
+}
+#action-dialog {
+  inset: 4rem 0 auto;
+  inline-size: min(100% - 2rem, 32rem);
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 6rem);
+  margin-inline: auto;
+  overflow-y: auto;
+  box-shadow: 0 0 0 1px var(--border), 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  > header {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--space-6) 0;
+
+    > p {
+      color: var(--muted-foreground);
+    }
+  }
+  > section {
+    padding: var(--space-5) var(--space-6);
+  }
+  > footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: 0 var(--space-6) var(--space-6);
+  }
+  &[aria-busy="true"] > footer {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}

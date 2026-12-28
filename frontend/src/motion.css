@@ -1,0 +1,203 @@
+/* What moves: for as long, as far and along the same curves as in Kumo. A browser that lacks one of the features shows the
+   end at once. */
+
+/* Menus, lists of choices, and Django's calendar and clock. The script puts the origin of a menu at its button. */
+:is([popover], .calendarbox, .clockbox, .select2-dropdown) {
+  transform-origin: top;
+  transition:
+    scale 150ms var(--curve),
+    opacity 150ms var(--curve),
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+
+  @starting-style {
+    scale: 0.95;
+    opacity: 0;
+  }
+}
+[popover]:not(:popover-open) {
+  scale: 0.95;
+  opacity: 0;
+}
+
+/* Dialogs */
+dialog:not(.sheet, .calendarbox, .clockbox) {
+  transition:
+    scale 150ms ease,
+    opacity 150ms ease,
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+
+  &:not([open]) {
+    scale: 0.9;
+    opacity: 0;
+  }
+  @starting-style {
+    scale: 0.9;
+    opacity: 0;
+  }
+}
+dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 150ms var(--curve),
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+}
+dialog[open]::backdrop {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* The filters: from the side, and from below on a phone */
+dialog.sheet {
+  --away: 100% 0;
+  --time: 200ms;
+  transition:
+    translate var(--time) cubic-bezier(0.32, 0.72, 0, 1),
+    display var(--time) allow-discrete,
+    overlay var(--time) allow-discrete;
+
+  &:dir(rtl) {
+    --away: -100% 0;
+  }
+  &:not([open]) {
+    translate: var(--away);
+  }
+  @starting-style {
+    translate: var(--away);
+  }
+  &::backdrop {
+    transition-duration: 200ms;
+  }
+  @media (width <= 40rem) {
+    --away: 0 100%;
+    --time: 450ms;
+
+    &:dir(rtl) {
+      --away: 0 100%;
+    }
+    &::backdrop {
+      transition-duration: 450ms;
+    }
+  }
+}
+
+/* What folds, where a browser can count up to the height of the content */
+@supports (interpolate-size: allow-keywords) {
+  details:not(.contents *) {
+    --time: 100ms;
+    --fold: ease-out;
+    interpolate-size: allow-keywords;
+
+    #nav-sidebar & {
+      --time: 250ms;
+      --fold: var(--sidebar-curve);
+    }
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--time) var(--fold),
+        opacity var(--time) var(--fold),
+        content-visibility var(--time) allow-discrete;
+    }
+    /* Afterwards nothing is cut off, such as the ring around a field. */
+    &[open]::details-content {
+      block-size: auto;
+      overflow: visible;
+      opacity: 1;
+      transition:
+        block-size var(--time) var(--fold),
+        opacity var(--time) var(--fold),
+        content-visibility var(--time) allow-discrete,
+        overflow 0s var(--time) allow-discrete;
+    }
+  }
+}
+summary::after,
+.fold > .icon,
+.row-tools .icon {
+  transition: rotate 100ms ease-out;
+}
+#nav-sidebar summary::after {
+  transition:
+    rotate 200ms var(--curve),
+    opacity 200ms var(--curve);
+}
+
+[role="option"] {
+  transition: background-color 100ms var(--curve);
+}
+
+/* The sidebar, once the page has been drawn */
+html[data-ready] {
+  #container.with-sidebar {
+    @media (width > 768px) {
+      transition: grid-template-columns var(--sidebar-motion);
+
+      :is(#branding, #sidebar) {
+        transition: inline-size var(--sidebar-motion);
+      }
+    }
+    @media (width <= 768px) {
+      &::before {
+        transition:
+          opacity var(--sidebar-motion),
+          visibility var(--sidebar-motion);
+      }
+      > #sidebar {
+        transition:
+          translate var(--sidebar-motion),
+          visibility var(--sidebar-motion);
+      }
+    }
+  }
+  :is(#nav-sidebar, .command-button, .sidebar-footer) {
+    transition:
+      padding var(--sidebar-motion),
+      margin var(--sidebar-motion);
+  }
+  .nav-filter-box,
+  #nav-sidebar > hr {
+    transition:
+      block-size var(--sidebar-motion),
+      padding var(--sidebar-motion),
+      margin var(--sidebar-motion),
+      opacity var(--sidebar-motion);
+  }
+  :is(.brand-text, .command-button > span),
+  #nav-sidebar :is(li > a, summary)::before,
+  #nav-sidebar :is(li > a, summary) > span {
+    transition: opacity var(--sidebar-motion);
+  }
+  #nav-sidebar :is(li > a, li > details > summary) {
+    transition:
+      color var(--sidebar-motion),
+      box-shadow var(--sidebar-motion),
+      outline var(--sidebar-motion),
+      padding var(--sidebar-motion);
+  }
+  #nav-sidebar h3 {
+    transition:
+      block-size var(--sidebar-motion),
+      padding var(--sidebar-motion),
+      margin var(--sidebar-motion),
+      border-color var(--sidebar-motion);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::details-content {
+    transition: none !important;
+    animation: none !important;
+  }
+}

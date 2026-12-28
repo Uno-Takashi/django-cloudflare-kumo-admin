@@ -1,0 +1,75 @@
+/* Deletion, history and account pages. */
+
+.delete-details {
+  > section > h2 {
+    margin-block-end: var(--space-2);
+    font-size: var(--text-normal);
+  }
+  > section + section {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  > section:has(+ section) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  ul:not(.delete-summary) {
+    padding-inline-start: var(--space-5);
+  }
+  > form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+}
+.delete-confirmation .card {
+  overflow-wrap: anywhere;
+}
+.delete-confirmation .card:not(.delete-details) ul {
+  padding-inline-start: var(--space-5);
+}
+.delete-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 0.125rem var(--space-2);
+    font-size: var(--text-small);
+    font-weight: 500;
+    background-color: var(--color-kumo-badge-secondary);
+    border-radius: var(--radius-full);
+  }
+}
+#change-history th[scope="row"] {
+  inline-size: 1px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.form-intro {
+  margin-block-end: var(--space-4);
+  color: var(--muted-foreground);
+}
+/* The fields of a short form in a card or a dialog */
+.fieldset,
+#action-dialog-form {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+body.outside #content {
+  p {
+    color: var(--muted-foreground);
+  }
+  form {
+    display: grid;
+    gap: var(--space-5);
+  }
+  p > .button,
+  form > input[type="submit"] {
+    inline-size: 100%;
+  }
+}

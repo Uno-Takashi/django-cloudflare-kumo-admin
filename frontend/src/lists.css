@@ -1,0 +1,658 @@
+/* Lists of objects: search, filters, date navigation, actions, table and pagination. */
+
+#changelist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  &[data-filter-panel] {
+    @media (width >= 80rem) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      align-items: start;
+    }
+  }
+}
+.changelist-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+.changelist-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-2);
+
+  &:not(:has(*)) {
+    display: none;
+  }
+}
+#content-main > [role="alert"] + * {
+  margin-block-start: var(--space-4);
+}
+
+/* A ring around a field and what belongs to it */
+.search-field,
+.affixes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  &:focus-within {
+    --tw-ring-color: color-mix(in oklab, var(--color-kumo-focus) 50%, transparent);
+    --tw-ring-shadow: 0 0 0 1.5px var(--tw-ring-color);
+  }
+  &:has([aria-invalid="true"]) {
+    --tw-ring-color: var(--color-kumo-danger);
+  }
+  > input {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 100%;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  > .icon {
+    color: var(--muted-foreground);
+  }
+}
+.search-field {
+  padding-inline-end: 0.3125rem;
+
+  > .icon {
+    font-size: 1rem;
+  }
+}
+#toolbar {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-inline-size: 0;
+  max-inline-size: 34rem;
+
+  > form {
+    inline-size: 100%;
+  }
+  > .help {
+    inline-size: 100%;
+  }
+  .quiet a {
+    color: inherit;
+  }
+}
+.active-dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  background-color: var(--primary);
+  border-radius: var(--radius-full);
+}
+
+.toplinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+
+  &:not(:has(a, strong)) {
+    display: none;
+  }
+  > .icon {
+    margin-inline-end: var(--space-1);
+    font-size: 1rem;
+    color: var(--muted-foreground);
+  }
+  > strong {
+    padding-inline: var(--space-2);
+    font-size: var(--text-small);
+  }
+}
+
+/* The form is a card: a grey sheet with the actions and the pages, and a white one with the table. */
+#changelist-form {
+  overflow: clip;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+
+  &:has(~ .empty),
+  .empty ~ & {
+    display: none;
+  }
+  > span {
+    font-size: var(--text-quiet);
+    color: var(--muted-foreground);
+  }
+  select {
+    inline-size: auto;
+    max-inline-size: 15rem;
+    block-size: 1.625rem;
+    padding-inline: var(--space-2) 1.625rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    background-position: right 0.375rem center;
+    background-size: 0.875rem;
+    border-radius: var(--radius-md);
+
+    &:dir(rtl) {
+      background-position: left 0.375rem center;
+    }
+  }
+}
+
+/* Tables */
+.table {
+  min-inline-size: 0;
+  /* Holds the hidden texts, which would widen the page otherwise. */
+  position: relative;
+  overflow-x: auto;
+
+  > table > tbody > tr:not(:last-child) > :is(th, td) {
+    border-block-end: 1px solid var(--color-kumo-hairline);
+  }
+  > table > tbody > tr:not(.selected, .row-sections, .add-row):hover {
+    background-color: var(--elevated);
+  }
+  tr.dragging {
+    background-color: var(--hover);
+  }
+  &.card-body {
+    padding: 0;
+  }
+  &[data-max-height] {
+    overflow-y: auto;
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+  }
+}
+#result_list {
+  > thead > tr > :is(th, td) {
+    white-space: nowrap;
+  }
+  > * > tr > :is(th, td) {
+    block-size: 2.875rem;
+    padding-block: 0.375rem;
+    vertical-align: middle;
+
+    &:first-child {
+      padding-inline-start: var(--space-4);
+    }
+    &:last-child {
+      padding-inline-end: var(--space-4);
+    }
+  }
+  > tbody > tr > :is(th, td) {
+    font-weight: 400;
+    text-align: start;
+
+    &:not(.action-checkbox, .row-tools, .row-actions) {
+      min-inline-size: 6rem;
+    }
+    &.nowrap {
+      white-space: nowrap;
+    }
+  }
+  > tbody > tr > th {
+    min-inline-size: 10rem;
+  }
+  :is(input:not([type="checkbox"], [type="radio"]), select) {
+    min-inline-size: 7rem;
+    max-inline-size: 15rem;
+    block-size: 2rem;
+
+    &[type="number"] {
+      inline-size: 7rem;
+    }
+  }
+  :is(th, td) > a {
+    text-decoration: none;
+    text-underline-offset: 0.15em;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  > tbody > tr > th > a {
+    font-weight: 500;
+  }
+  .action-checkbox-column,
+  .action-checkbox {
+    inline-size: 1px;
+    padding-inline-end: var(--space-1);
+
+    input {
+      display: block;
+    }
+  }
+  .row-errors > td {
+    block-size: auto;
+    padding-block-end: 0;
+    border: 0;
+  }
+  td img:not([class]) {
+    max-block-size: 2rem;
+  }
+}
+.column-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--muted-foreground);
+    }
+  }
+}
+.sortoptions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: var(--text-small);
+  font-weight: 400;
+  color: var(--muted-foreground);
+
+  > a {
+    display: inline-flex;
+  }
+  > a > .icon {
+    font-size: 0.875rem;
+  }
+  .sortremove {
+    opacity: 0;
+
+    &:focus-visible,
+    th:hover & {
+      opacity: 1;
+    }
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+}
+
+.changelist-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+}
+.paginator {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-inline-size: 0;
+
+  > .showall {
+    font-size: var(--text-quiet);
+    color: var(--link);
+  }
+  > .pages {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: auto;
+    padding: 0;
+    list-style: none;
+
+    /* Buttons that share their borders */
+    > li > :not(.button) {
+      justify-content: center;
+      min-inline-size: 1.75rem;
+      block-size: 1.75rem;
+      margin-inline-start: -1px;
+      padding-inline: var(--space-2);
+      font-size: var(--text-small);
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+    }
+    > li:first-child > :not(.button) {
+      border-start-start-radius: var(--radius-md);
+      border-end-start-radius: var(--radius-md);
+    }
+    > li:last-child > :not(.button) {
+      border-start-end-radius: var(--radius-md);
+      border-end-end-radius: var(--radius-md);
+    }
+    > li > [aria-current="page"] {
+      font-weight: 600;
+      color: var(--text-color-kumo-strong);
+      background-color: var(--selected);
+    }
+    /* Not a link: the dots between two numbers */
+    .paginator-gap {
+      color: var(--muted-foreground);
+      cursor: auto;
+    }
+  }
+}
+
+/* Filters, in a drawer or beside the list */
+#changelist-filter {
+  display: block;
+  scroll-margin-block-start: 3rem;
+  padding-block: 0;
+}
+#changelist-filter-extra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+dialog.sheet {
+  inset-block: 0;
+  inset-inline: auto 0;
+  inline-size: min(100%, 24rem);
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  color: var(--foreground);
+  background-color: var(--card);
+  box-shadow: 0 0 0 1px var(--border), 0 0 2rem rgb(0 0 0 / 0.1);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  > header {
+    padding: var(--space-4);
+    border-block-end: 1px solid var(--border);
+  }
+  > #changelist-filter {
+    flex: 1;
+    min-block-size: 0;
+    padding: 0 var(--space-4);
+    overflow-y: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  > #changelist-filter-extra-actions {
+    padding: var(--space-4);
+    border-block-start: 1px solid var(--border);
+  }
+  > #changelist-filter-results {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  > [command="close"] {
+    position: absolute;
+    inset-block-start: 0.875rem;
+    inset-inline-end: var(--space-3);
+  }
+  @media (width <= 40rem) {
+    inset: auto 0 0;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 85dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+}
+.filter {
+  margin-inline: calc(var(--space-4) * -1);
+  padding-inline: var(--space-4);
+
+  & + & {
+    border-block-start: 1px solid var(--color-kumo-hairline);
+  }
+  > summary {
+    min-block-size: 2.75rem;
+    font-weight: 500;
+  }
+  > :not(summary) {
+    margin-block-end: var(--space-3);
+  }
+  > ul {
+    display: grid;
+    gap: 1px;
+    margin-inline: calc(var(--space-2) * -1);
+    padding: 0;
+    list-style: none;
+
+    > li > a {
+      display: block;
+      padding: 0.25rem var(--space-2);
+      color: var(--foreground);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      border-radius: var(--radius-md);
+
+      &:hover {
+        background-color: var(--hover);
+      }
+    }
+    > .selected > a {
+      font-weight: 500;
+      background-color: var(--hover);
+    }
+  }
+}
+.filter-fields {
+  display: grid;
+  gap: var(--space-3);
+
+  &:has(input[type="number"]):has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  &:has(input[type="time"]) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    align-items: end;
+    gap: var(--space-3) var(--space-2);
+  }
+  /* The narrow places need the room for the date itself. */
+  input:is([type="date"], [type="time"]) {
+    padding-inline: var(--space-2);
+    font-size: var(--text-quiet);
+  }
+  .select2 {
+    inline-size: 100% !important;
+  }
+}
+.filter-field {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+
+  > label:not(:has(input)) {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-quiet);
+    color: var(--muted-foreground);
+  }
+  output {
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+}
+.dropdown-checkboxes {
+  background-color: var(--color-kumo-control);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--border);
+
+  > summary {
+    min-block-size: var(--control-height);
+    padding-inline: 0.75rem;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  > .choices {
+    max-block-size: 14rem;
+    padding: var(--space-3);
+    overflow-y: auto;
+    border-block-start: 1px solid var(--border);
+  }
+}
+
+.list-before > :last-child {
+  margin-block-end: var(--space-5);
+}
+.list-after > :first-child {
+  margin-block-start: var(--space-5);
+}
+
+/* The actions of a row stay in sight while a wide table scrolls. A cell covers what lies below it, so it repeats the
+   colour of the row. */
+.row-actions {
+  position: sticky;
+  inset-inline-end: 0;
+  inline-size: 1px;
+  text-align: end !important;
+  white-space: nowrap;
+  background-color: var(--card);
+
+  tbody > tr:hover > & {
+    background-color: var(--elevated);
+  }
+  tbody > tr.selected > & {
+    background-color: var(--hover);
+  }
+  > div {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+}
+
+/* Handle and button at the start of a row, and what the button opens */
+#result_list .row-tools {
+  inline-size: 1px;
+  min-inline-size: 0;
+  padding-inline: var(--space-2) 0;
+  white-space: nowrap;
+
+  > div {
+    display: flex;
+    align-items: center;
+  }
+  [data-row-sections]:dir(rtl) > .icon {
+    rotate: 180deg;
+  }
+  [aria-expanded="true"] > .icon {
+    rotate: 90deg !important;
+  }
+}
+.drag-handle {
+  padding: 0.25rem;
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  cursor: grab;
+  touch-action: none;
+
+  &:hover {
+    color: var(--foreground);
+  }
+  .dragging & {
+    cursor: grabbing;
+  }
+}
+#result_list .row-sections > td {
+  padding: var(--space-4);
+  background-color: var(--elevated);
+
+  > div {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .table {
+    background-color: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 1px var(--color-kumo-hairline);
+  }
+}
+.table-title {
+  margin-block-end: var(--space-2);
+  font-size: var(--text-normal);
+}
+
+/* Cells of the display decorator */
+.display-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    line-height: 1.35;
+  }
+  small {
+    font-size: var(--text-small);
+    color: var(--muted-foreground);
+  }
+  .avatar {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    font-size: var(--text-small);
+  }
+  .squared {
+    border-radius: var(--radius-md);
+  }
+}
+.display-image {
+  max-block-size: 2rem;
+  border-radius: var(--radius-sm);
+}
+.display-dropdown {
+  > button {
+    margin-inline-start: -0.5rem;
+    font-size: var(--text-normal);
+    font-weight: 400;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li > * {
+    display: block;
+    padding: 0.25rem var(--space-2);
+    color: var(--foreground);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+  }
+  li > a:hover,
+  .striped > li:nth-child(even) > * {
+    background-color: var(--hover);
+  }
+}
+.empty {
+  text-align: center;
+
+  > header {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+  }
+  figure > .icon {
+    font-size: 3rem;
+    color: var(--text-color-kumo-inactive);
+  }
+  h2 {
+    font-size: var(--text-lg);
+  }
+  p {
+    color: var(--muted-foreground);
+  }
+}

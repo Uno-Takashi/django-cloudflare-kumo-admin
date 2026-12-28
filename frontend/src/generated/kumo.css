@@ -1,0 +1,395 @@
+/* Taken from Kumo by frontend/build.mjs; do not edit. */
+/* Text, heading 1 */
+:where(:is(h1, .component-title)) {
+  @apply text-kumo-default text-3xl font-semibold;
+}
+
+/* Text, heading 2 */
+:where(:is(h2, .login h1)) {
+  @apply text-kumo-default text-2xl font-semibold;
+}
+
+/* Text, heading 3 */
+:where(:is(h3, dialog > header > h2)) {
+  @apply text-kumo-default text-lg font-semibold;
+}
+
+/* Button */
+:where(:is(button, .button, input:is([type="submit"], [type="reset"], [type="button"])):not(.icon-button, .plain, [role="menuitem"], [role="option"], [role="tab"], .brand, .datetimeshortcuts *, .selector-chooseall, .selector-clearall, .selector-chooser *, .calendarbox *, .clockbox *)) {
+  @apply flex w-max shrink-0 items-center font-medium select-none border-0 cursor-pointer;
+  &:where(:not(.outlined, .text, .link)) {
+    @apply shadow-xs relative text-white ring;
+  }
+  &:where(.outlined:not([data-variant="danger"])) {
+    @apply shadow-xs ring bg-kumo-base text-kumo-default ring-kumo-line;
+  }
+  &:where(.outlined[data-variant="danger"]) {
+    @apply shadow-xs ring bg-kumo-base ring-kumo-line text-kumo-danger;
+  }
+  &:where(.small) {
+    @apply h-6.5 gap-1 rounded-md px-2 text-xs;
+  }
+  &:where(:not(.small, .large)) {
+    @apply h-9 gap-1.5 rounded-lg px-3 text-base leading-5;
+  }
+  &:where(.large) {
+    @apply rounded-lg text-base leading-5 h-10 gap-2 px-4;
+  }
+  &:where(:is(.text, .link)) {
+    @apply text-kumo-default shadow-none;
+  }
+  &:where(*) {
+    @apply focus:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:text-kumo-subtle;
+  }
+  &:where(:not(.outlined, .text, .link)) {
+    @apply disabled:opacity-50;
+  }
+  &:where(.outlined:not([data-variant="danger"])) {
+    @apply focus:ring-kumo-focus/50 focus-visible:ring-kumo-brand hover:not-disabled:bg-kumo-tint disabled:bg-kumo-base/50 disabled:text-kumo-default/70;
+  }
+  &:where(.outlined[data-variant="danger"]) {
+    @apply focus:ring-kumo-focus/50 focus-visible:ring-kumo-brand disabled:bg-kumo-base/50 hover:not-disabled:text-kumo-danger hover:not-disabled:ring-kumo-danger/30 disabled:text-kumo-danger/70;
+  }
+  &:where(:is(.text, .link)) {
+    @apply focus:ring-kumo-focus/50 focus-visible:ring-kumo-brand hover:bg-kumo-tint;
+  }
+}
+
+/* Button, square */
+:where(.icon-button) {
+  @apply flex shrink-0 font-medium select-none border-0 cursor-pointer items-center justify-center p-0 text-kumo-default shadow-none;
+  &:where(.small) {
+    @apply gap-1 rounded-md text-xs size-6.5;
+  }
+  &:where(:not(.small, .large)) {
+    @apply gap-1.5 rounded-lg text-base leading-5 size-9;
+  }
+  &:where(.large) {
+    @apply rounded-lg text-base leading-5 gap-2 size-10;
+  }
+  &:where(*) {
+    @apply focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand disabled:cursor-not-allowed disabled:text-kumo-subtle hover:bg-kumo-tint;
+  }
+}
+
+/* Badge */
+:where(.chip) {
+  @apply inline-flex w-fit flex-none shrink-0 items-center justify-self-start gap-1 rounded-full px-2 py-0.5 text-xs/4 font-medium whitespace-nowrap;
+  &:where(:not([data-variant])) {
+    @apply bg-kumo-badge-secondary text-kumo-badge-neutral-subtle;
+  }
+  &:where([data-variant="primary"]) {
+    @apply bg-kumo-badge-inverted text-kumo-badge-inverted;
+  }
+  &:where([data-variant="outline"]) {
+    @apply border border-kumo-fill bg-kumo-base text-kumo-default;
+  }
+  &:where([data-variant="beta"]) {
+    @apply border border-dashed border-kumo-brand bg-transparent text-kumo-link;
+  }
+  &:where([data-variant="success"]) {
+    @apply bg-kumo-success-tint text-kumo-success;
+  }
+  &:where([data-variant="info"]) {
+    @apply bg-kumo-info-tint text-kumo-info;
+  }
+  &:where([data-variant="warning"]) {
+    @apply bg-kumo-warning-tint text-kumo-warning;
+  }
+  &:where([data-variant="danger"]) {
+    @apply bg-kumo-danger-tint text-kumo-danger;
+  }
+}
+
+/* Banner */
+:where([role="alert"]) {
+  @apply flex w-full items-start gap-3 rounded-lg px-4 py-3 text-base;
+  &:where(:not([data-variant="warning"], [data-variant="danger"])) {
+    @apply bg-kumo-info-tint text-kumo-info;
+  }
+  &:where([data-variant="warning"]) {
+    @apply bg-kumo-warning-tint text-kumo-warning;
+  }
+  &:where([data-variant="danger"]) {
+    @apply bg-kumo-danger-tint text-kumo-danger;
+  }
+}
+
+/* LayerCard */
+:where(:is(.card, #changelist-form)) {
+  @apply w-full rounded-lg bg-kumo-elevated text-base ring ring-kumo-hairline;
+}
+
+/* LayerCard, heading */
+:where(:is(.card > :is(header, details > summary), .card > details > summary, .fieldset-heading, .inline-heading, .card > header > :is(h2, p))) {
+  @apply text-base font-medium text-kumo-subtle;
+}
+
+/* LayerCard, body */
+:where(:is(.card > section, .card-body, #changelist-form > :is(.results, .empty))) {
+  @apply rounded-lg bg-kumo-base ring ring-kumo-fill;
+}
+
+/* Tabs */
+:where(:is(.page-tabs, [role="tablist"])) {
+  @apply min-w-0 font-medium h-8 rounded-md ring ring-kumo-hairline/70;
+}
+
+/* Tabs, track */
+:where(:is(.page-tabs, [role="tablist"])) {
+  @apply bg-kumo-recessed;
+}
+
+/* Tabs, tab */
+:where(:is(.page-tabs > a, [role="tab"])) {
+  @apply relative z-2 flex items-center bg-transparent whitespace-nowrap cursor-pointer text-base text-kumo-subtle rounded-md px-2.5;
+  &:where(*) {
+    @apply focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand disabled:cursor-not-allowed disabled:opacity-50 hover:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default;
+  }
+}
+
+/* Tabs, indicator */
+:where(:is(.page-tabs > [aria-current="page"], [role="tab"][aria-selected="true"])) {
+  &::before {
+    @apply bg-kumo-base shadow-sm ring ring-kumo-line rounded-md;
+  }
+}
+
+/* Table */
+:where(.table > table) {
+  @apply w-full text-start text-base text-kumo-default;
+}
+
+/* Table, cells */
+:where(.table > table > * > tr > :is(th, td)) {
+  @apply p-3;
+}
+
+/* Table, head */
+:where(.table > table > thead > tr > :is(th, td)) {
+  @apply border-b border-kumo-fill p-3 text-base font-semibold bg-kumo-base;
+}
+
+/* Table, selected row */
+:where(.table > table > tbody > tr.selected) {
+  @apply bg-kumo-tint;
+}
+
+/* Pagination, buttons */
+:where(.pages > li > :not(.button)) {
+  @apply flex w-max shrink-0 items-center font-medium select-none cursor-pointer h-9 gap-1.5 px-3 text-base leading-5 bg-kumo-base text-kumo-default ring-kumo-line pointer-events-auto shadow-none relative rounded-none border border-kumo-line ring-0;
+  &:where(*) {
+    @apply disabled:cursor-not-allowed disabled:text-kumo-subtle hover:not-disabled:bg-kumo-tint hover:z-1 disabled:bg-kumo-overlay disabled:text-kumo-inactive;
+  }
+}
+
+/* Pagination, count */
+:where(.paginator-count) {
+  @apply text-sm text-kumo-subtle;
+}
+
+/* Breadcrumbs */
+:where(.breadcrumbs) {
+  @apply flex items-center whitespace-nowrap text-base h-12 gap-1;
+}
+
+/* Breadcrumbs, link */
+:where(.breadcrumbs a) {
+  @apply flex shrink-0 items-center gap-1 whitespace-nowrap text-kumo-subtle no-underline;
+}
+
+/* Breadcrumbs, current */
+:where(.breadcrumbs [aria-current="page"]) {
+  @apply font-medium;
+}
+
+/* Link */
+:where(a:not([class], [role], nav *, .table > table a, h1 *, h2 *, h3 *, .calendarbox *, .clockbox *, .datetimeshortcuts *)) {
+  @apply text-kumo-link underline underline-offset-[0.15em] decoration-[0.0625em] decoration-current/35 transition-colors;
+  &:where(*) {
+    @apply dark:decoration-current/65 hover:decoration-current;
+  }
+}
+
+/* Input */
+:where(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="reset"], [type="button"], [type="image"], [type="hidden"]), textarea, select, .search-field, .affixes, .select2-selection)) {
+  @apply border-0 bg-kumo-control text-kumo-default ring ring-kumo-line outline-none h-9 rounded-lg px-3 text-base;
+  &:where(*) {
+    @apply focus:outline-hidden disabled:text-kumo-inactive focus:ring-[1.5px] focus:ring-kumo-focus/50;
+  }
+}
+
+/* Select */
+:where(select:not([multiple])) {
+  @apply shadow-xs cursor-pointer;
+  &:where(*) {
+    @apply hover:not-disabled:bg-kumo-tint;
+  }
+}
+
+/* Label */
+:where(:is(.form-field > :is(label, legend, .field-label), .choices > fieldset > legend)) {
+  @apply m-0 text-base font-medium text-kumo-default select-none;
+}
+
+/* Description */
+:where(:is(.help, .helptext, .timezonewarning)) {
+  @apply text-sm leading-snug text-kumo-subtle;
+}
+
+/* Checkbox */
+:where(input[type="checkbox"]:not([role="switch"])) {
+  @apply relative h-4 w-4 shrink-0 rounded-sm border-0 bg-kumo-base ring ring-kumo-hairline;
+  &:where(*) {
+    @apply focus:outline-hidden hover:ring-kumo-hairline focus:ring-2 focus:ring-kumo-focus focus-visible:ring-2 focus-visible:ring-kumo-brand checked:bg-kumo-contrast checked:ring-kumo-contrast indeterminate:bg-kumo-contrast indeterminate:ring-kumo-contrast;
+  }
+}
+
+/* Radio */
+:where(input[type="radio"]) {
+  @apply relative h-4 w-4 shrink-0 rounded-full border-0 bg-kumo-base ring ring-kumo-line;
+  &:where(*) {
+    @apply focus:outline-hidden focus:ring-2 focus:ring-kumo-focus focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:outline-offset-3 checked:bg-kumo-contrast;
+  }
+}
+
+/* Switch */
+:where(input[type="checkbox"][role="switch"]) {
+  @apply relative cursor-pointer items-center border-none p-0 ring transition-colors duration-150 ease-out h-4.5 w-9 rounded-[5px] supports-[corner-shape:squircle]:rounded-[10px] [corner-shape:squircle];
+  &:where(:checked) {
+    @apply bg-blue-500 ring-blue-600;
+  }
+  &:where(:not(:checked)) {
+    @apply bg-neutral-200 ring-neutral-300;
+  }
+  &:where(*) {
+    @apply focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  &:where(:checked) {
+    @apply dark:bg-blue-600 dark:ring-blue-500;
+  }
+  &:where(:not(:checked)) {
+    @apply dark:bg-neutral-700 dark:ring-neutral-600;
+  }
+}
+
+/* Switch, thumb */
+:where(input[type="checkbox"][role="switch"]) {
+  &::before {
+    @apply absolute top-0 bottom-0 shadow-[0_0_1px_0.5px_var(--color-kumo-shadow-edge),0_1px_2px_var(--color-kumo-shadow-drop)] w-4.5 rounded-[5px] supports-[corner-shape:squircle]:rounded-[10px] [corner-shape:squircle] bg-kumo-base transition-all duration-150 ease-out;
+  }
+  &:where(:checked)::before {
+    @apply start-4.5;
+  }
+  &:where(:not(:checked))::before {
+    @apply start-0;
+  }
+  &::before {
+    @apply motion-reduce:transition-none;
+  }
+  &:where(:checked):where([data-mode="dark"] *)::before {
+    @apply bg-blue-300;
+  }
+}
+
+/* Sidebar, heading */
+:where(#branding) {
+  @apply flex h-[58px] items-center border-b border-kumo-line px-3;
+}
+
+/* Sidebar, footer */
+:where(.sidebar-footer) {
+  @apply flex h-12 items-center border-t border-kumo-line;
+}
+
+/* Sidebar, group */
+:where(:is(#nav-sidebar h3, .nav-heading)) {
+  @apply text-sm font-medium text-kumo-subtle;
+}
+
+/* Sidebar, item */
+:where(:is(#nav-sidebar li > a, #nav-sidebar li > details > summary, #nav-sidebar .nav-text)) {
+  @apply relative flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-lg outline-none min-h-8.5 px-3 py-0 text-sm font-medium text-kumo-default transition-[color,box-shadow,outline] no-underline;
+  &:where(*) {
+    @apply focus:outline-hidden focus-visible:bg-kumo-tint focus-visible:text-kumo-strong;
+  }
+}
+
+/* Sidebar, badge */
+:where(#nav-sidebar .chip:not([data-variant])) {
+  @apply inline-flex shrink-0 items-center rounded-full border border-dashed border-kumo-line px-1.5 py-0.5 text-[11px]/none font-medium text-kumo-strong select-none;
+}
+
+/* Meter */
+:where(.progress) {
+  @apply h-2 w-full overflow-hidden rounded-full bg-kumo-fill;
+}
+
+/* Empty */
+:where(.empty) {
+  @apply w-full text-kumo-default px-10 py-16 gap-6;
+}
+
+/* Dropdown menu */
+:where(:is([popover], .calendarbox, .clockbox, .select2-dropdown)) {
+  @apply bg-kumo-control text-kumo-default outline-hidden rounded-lg shadow-lg ring ring-kumo-line;
+}
+
+/* Dropdown menu, item */
+:where([role="menuitem"]) {
+  @apply relative flex items-center gap-2 rounded-md px-2 py-1.5 text-base outline-hidden select-none;
+  &:where(*) {
+    @apply [&:is(:hover,:focus,[aria-selected=true])]:bg-kumo-tint;
+  }
+}
+
+/* Dropdown menu, dangerous item */
+:where([role="menuitem"][data-variant="danger"]) {
+  @apply text-kumo-danger;
+  &:where(*) {
+    @apply [&:is(:hover,:focus,[aria-selected=true])]:bg-kumo-danger/5 [&:is(:hover,:focus,[aria-selected=true])]:text-kumo-danger;
+  }
+}
+
+/* Dropdown menu, separator */
+:where([popover] hr) {
+  @apply -mx-1 my-1 h-px bg-kumo-hairline;
+}
+
+/* Dialog */
+:where(#action-dialog) {
+  @apply ring ring-kumo-line rounded-xl bg-kumo-base text-kumo-default;
+}
+
+/* Command palette */
+:where(#command) {
+  @apply max-h-[60vh] overflow-hidden rounded-lg bg-kumo-elevated;
+}
+
+/* Command palette, field */
+:where(#command > header) {
+  @apply flex items-center gap-3 bg-kumo-base px-4 py-3;
+}
+
+/* Command palette, results */
+:where(#command > [role="listbox"]) {
+  @apply relative min-h-0 flex-1 scroll-py-2 overflow-y-auto rounded-b-lg bg-kumo-base px-2 py-2 ring-1 ring-kumo-hairline;
+}
+
+/* Command palette, group */
+:where(#command [role="heading"]) {
+  @apply mb-2 px-2 pt-1 text-xs font-semibold text-kumo-subtle;
+}
+
+/* Command palette, result */
+:where([role="option"]) {
+  @apply cursor-pointer;
+  &:where(*) {
+    @apply [&:is(:hover,:focus,[aria-selected=true])]:bg-kumo-fill;
+  }
+}
+
+/* Command palette, footer */
+:where(#command > footer) {
+  @apply flex items-center justify-between rounded-b-lg bg-kumo-elevated px-4 py-3 text-xs text-kumo-subtle;
+}

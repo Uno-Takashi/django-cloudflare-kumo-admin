@@ -1,0 +1,50 @@
+/* Paper, and the contrast themes of a system, in which a browser takes away backgrounds and shadows. */
+@media print {
+  /* Browsers print a background only if the page asks for that. */
+  :is(button, .button, .chip, .avatar, .progress, .chart-legend-indicator, .tracker-item, input, [role="alert"]) {
+    print-color-adjust: exact;
+  }
+  /* The script turns a dark page light at the last moment. */
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(button, .button, input[type="submit"]):not(
+      .text, .link, .plain, .icon-button, [role="menuitem"], [role="option"], [role="tab"], .brand, .datetimeshortcuts *, :focus-visible
+    ),
+  :is(.chip, .card, #changelist-form, .page-tabs, [role="tablist"], .command-button),
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, .search-field, .affixes):not(:focus-visible),
+  :is(dialog, [popover], .select2-dropdown, .calendarbox, .clockbox, .selector-available, .selector-chosen) {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  /* Kumo shows the focus with a shadow. */
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+  :is(.chart-legend-indicator, .tracker-item) {
+    forced-color-adjust: none;
+  }
+  #nav-sidebar a[aria-current="page"] {
+    border-inline-start: 0.25rem solid Highlight;
+  }
+  :is(.page-tabs, [role="tablist"]) > :is([aria-current="page"], [aria-selected="true"]),
+  .pages [aria-current="page"] {
+    color: HighlightText !important;
+    background-color: Highlight !important;
+    forced-color-adjust: none;
+
+    > .chip {
+      forced-color-adjust: auto;
+    }
+  }
+  :is([role="option"][aria-selected="true"], .select2-results__option--highlighted),
+  :is(.filter, .calendar) .selected > a {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
