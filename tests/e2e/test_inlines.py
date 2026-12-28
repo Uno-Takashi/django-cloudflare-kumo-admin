@@ -67,6 +67,7 @@ def test_order_after_a_mistake(goto, order):
     page.locator("#id_number").fill("")
     page.get_by_role("button", name="Save and continue editing").click()
     expect(page.locator(".errornote")).to_be_visible()
+    page.wait_for_load_state()  # The script puts the rows in order.
     values = page.locator("#lines-group tr.has_original select").evaluate_all(
         "selects => selects.map((select) => select.selectedOptions[0].text)"
     )
