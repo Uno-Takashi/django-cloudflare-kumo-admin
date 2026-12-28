@@ -35,6 +35,9 @@
   .selector :is(.selector-available, .selector-chooser) {
     display: none !important;
   }
+  .selector {
+    display: block;
+  }
   select[multiple] {
     block-size: auto;
     max-block-size: none;
@@ -92,7 +95,7 @@
     forced-color-adjust: none;
   }
   [role="option"][aria-selected="true"],
-  :is(.filter, .calendar) .selected > a {
+  :is(.filter, [data-filter-title], .calendar) .selected > a {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
