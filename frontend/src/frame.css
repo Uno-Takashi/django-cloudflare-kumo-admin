@@ -923,8 +923,7 @@ a.card {
     > span:first-child {
       flex: 1;
       min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
       font-weight: 500;
 
       > a {
