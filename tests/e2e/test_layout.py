@@ -11,6 +11,8 @@ from example.library.models import Author, Book, Genre
 from example.shop.models import Customer, Order, Payment
 from playwright.sync_api import expect
 
+LONG = "Benutzerberechtigungsgruppenverwaltung"
+
 
 def style(locator, name: str, part: str | None = None) -> str:
     return locator.evaluate("(e, [name, part]) => getComputedStyle(e, part)[name]", [name, part])
@@ -263,6 +265,21 @@ def test_a_long_address_does_not_widen_a_column(goto, library, monkeypatch):
     assert table.evaluate("table => table.scrollWidth - table.clientWidth") == 0
 
 
+def test_a_line_of_code_stays_in_its_column(goto, library, monkeypatch):
+    class Copies(django_admin.TabularInline):
+        model = library.copies.model
+        fields = readonly_fields = ["log", "shelf"]
+
+        def log(self, copy):
+            return format_html("<pre>{}</pre>", "a line of a log " * 8)
+
+    library.copies.create(shelf="A1")
+    monkeypatch.setattr(django_admin.site._registry[Book], "inlines", [Copies])
+    page = goto(f"library/book/{library.pk}/change/")
+    code = page.locator("#copies-group pre").first
+    assert code.evaluate("code => code.scrollWidth <= code.clientWidth")
+
+
 def test_an_address_of_a_tab_with_inlines(goto, library):
     customer = Customer.objects.create(name="Hana", email="hana@example.com", joined="2026-01-01")
     for number in range(12):
@@ -276,6 +293,13 @@ def test_an_address_of_a_tab_with_inlines(goto, library):
     page.evaluate("panel => document.getElementById(panel).scrollIntoView()", panel)
     header = page.locator(".top-bar").bounding_box()
     assert page.locator(".form-tabs > [role=tablist]").bounding_box()["y"] >= header["height"]
+
+
+def test_the_heading_above_the_actions_covers_the_others(goto, library):
+    customer = Customer.objects.create(name="Hana", email="hana@example.com", joined="2026-01-01")
+    Order.objects.create(number="1", customer=customer, placed="2026-03-01T00:00Z")
+    page = goto("shop/order/")
+    assert style(page.locator("th.row-actions"), "backgroundColor") == "rgb(255, 255, 255)"
 
 
 @pytest.mark.parametrize("width", [320, 390])
@@ -292,24 +316,33 @@ def test_long_buttons_on_a_phone(goto, library, width):
         name,
     )
     assert width_of_page(page) == width
+    page.locator(".object-tools button").last.evaluate("(button, name) => (button.textContent = name)", LONG)
+    assert width_of_page(page) == width
 
 
-def test_a_long_button_of_a_dialog_on_a_phone(goto, library):
+@pytest.mark.parametrize("name", ["Send this message to everybody who has bought it", LONG])
+def test_a_long_button_of_a_dialog_on_a_phone(goto, library, name):
     page = goto()
     page.set_viewport_size({"width": 390, "height": 700})
     page.reload()
-    page.evaluate("""() => {
-        const dialog = document.createElement('dialog');
-        dialog.innerHTML = `<form><p>Text</p><footer><button type="button" class="text">Cancel</button>
-            <button>Send this message to everybody who has bought it</button></footer></form>`;
-        document.body.append(dialog);
-        dialog.showModal();
-    }""")
+    page.evaluate(
+        """name => {
+            const dialog = document.createElement('dialog');
+            dialog.innerHTML = `<form><p>Text</p><footer>
+                <button type="button" class="outlined">Abbrechen</button>
+                <button type="submit">${name}</button></footer></form>`;
+            document.body.append(dialog);
+            dialog.showModal();
+        }""",
+        name,
+    )
     dialog = page.get_by_role("dialog")
     cancel, send = (dialog.get_by_role("button").nth(number).bounding_box() for number in (0, 1))
     assert cancel["x"] >= 0
     assert cancel["x"] + cancel["width"] <= send["x"] or cancel["y"] + cancel["height"] <= send["y"]
     assert send["x"] + send["width"] <= 390
+    for button in dialog.get_by_role("button").all():
+        assert button.evaluate("button => button.scrollWidth <= button.clientWidth")
 
 
 def test_choices_that_differ_at_the_end(goto, library):
@@ -336,7 +369,7 @@ def test_the_items_of_the_account_menu_have_one_line(goto):
 
 
 def test_a_long_name_of_a_model_on_the_first_page(goto, monkeypatch):
-    monkeypatch.setattr(Genre._meta, "verbose_name_plural", "Benutzerberechtigungsgruppenverwaltung")
+    monkeypatch.setattr(Genre._meta, "verbose_name_plural", LONG)
     page = goto()
     page.set_viewport_size({"width": 1280, "height": 700})
     page.reload()
@@ -356,6 +389,9 @@ def test_a_link_as_a_button_in_a_list(goto, library, configure, monkeypatch, sch
     page = goto("library/book/")
     link = page.get_by_role("link", name="Deposit").first
     assert style(link, "color") == style(page.locator("a.addlink").first, "color")
+    link.evaluate("link => (link.className = 'deletelink')")
+    colors = "link => { const { color } = getComputedStyle(link); link.className = ''; return color; }"
+    assert link.evaluate(colors) != style(link, "color")
 
 
 def test_a_file_in_a_card_on_a_small_phone(goto, library, monkeypatch, settings, tmp_path):
