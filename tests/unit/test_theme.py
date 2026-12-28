@@ -3,7 +3,7 @@ import hashlib
 import pytest
 
 from kumo_admin.domain._palettes import PALETTES
-from kumo_admin.domain.colors import Hue, channels_of, hue_of, luminance, shade
+from kumo_admin.domain.colors import Hue, channels_of, hexadecimal, hue_of, layer, luminance, shade
 from kumo_admin.domain.errors import ThemeError
 from kumo_admin.domain.theme import STATUS, build_theme, css_color, css_version, render_css
 
@@ -77,8 +77,12 @@ def test_messages_are_readable_whatever_the_colour(color, name):
     theme = build_theme(colors={name: color})
     for mode, tokens in (("light", theme.light), ("dark", theme.dark)):
         assert contrast("#ffffff", tokens[f"--{name}-fill"]) >= 4.5
+        mark = channels_of(tokens[f"--color-kumo-{name}"])
+        assert "12%" in tokens[f"--color-kumo-{name}-tint"]
         for ground in GROUNDS[mode]:
+            tinted = hexadecimal(layer(mark, 0.12, channels_of(ground)))
             assert contrast(tokens[f"--text-color-kumo-{name}"], ground) >= 4.5
+            assert contrast(tokens[f"--text-color-kumo-{name}"], tinted) >= 4.5
 
 
 @pytest.mark.parametrize("base", [name for name in COLORS if name != "#ffffff"])

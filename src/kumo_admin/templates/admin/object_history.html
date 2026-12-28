@@ -14,7 +14,7 @@
 {% block content %}
 <div id="content-main">
   <div id="change-history" class="module card">
-    {% if action_list %}
+    {% if action_list or action_list.has_previous %}
     <div class="table card-body">
       <table>
         <thead>

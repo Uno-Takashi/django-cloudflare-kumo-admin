@@ -48,6 +48,17 @@ def _linear(channel: float) -> float:
     return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
 
 
+def _encoded(value: float) -> float:
+    value = min(max(value, 0.0), 1.0)
+    return 12.92 * value if value <= 0.0031308 else 1.055 * value ** (1 / 2.4) - 0.055
+
+
+def layer(color: Channels, opacity: float, ground: Channels) -> Channels:
+    """What a browser shows where a translucent colour lies on a ground."""
+    pairs = zip(color, ground, strict=True)
+    return Channels(*(_linear(opacity * _encoded(a) + (1 - opacity) * _encoded(b)) for a, b in pairs))
+
+
 def channels_of(text: str) -> Channels:
     """A colour in hexadecimal, `rgb()`, `hsl()` or `oklch()` notation, or as `R G B`."""
     text = text.strip()
@@ -99,11 +110,7 @@ def tone_of(color: Channels) -> float:
 
 
 def hexadecimal(color: Channels) -> str:
-    def encode(value: float) -> int:
-        value = min(max(value, 0.0), 1.0)
-        return round(255 * (12.92 * value if value <= 0.0031308 else 1.055 * value ** (1 / 2.4) - 0.055))
-
-    return "#" + "".join(f"{encode(value):02x}" for value in color)
+    return "#" + "".join(f"{round(255 * _encoded(value)):02x}" for value in color)
 
 
 @lru_cache(maxsize=1024)

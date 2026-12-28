@@ -70,6 +70,8 @@ def build_theme(
         light.update(found[0])
         dark.update(found[1])
     single = tokens or {}
+    if unknown := sorted(set(single) - {"light", "dark"}):
+        raise ThemeError(f"TOKENS has the modes 'light' and 'dark', not {unknown[0]!r}.")
     return Theme(
         light={**light, **_clean_tokens(single.get("light"))},
         dark={**dark, **_clean_tokens(single.get("dark"))},

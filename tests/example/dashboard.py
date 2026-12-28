@@ -17,6 +17,8 @@ COLORS = {"new": "info", "paid": "success", "sent": "secondary", "cancelled": "d
 
 def dashboard(request, context):
     """`DASHBOARD_CALLBACK`: adds to the context of the index."""
+    if not request.user.has_perm("shop.view_order"):
+        return context
     weeks = list(
         Order.objects.annotate(week=TruncWeek("placed"))
         .values("week")
