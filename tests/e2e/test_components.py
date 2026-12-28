@@ -78,6 +78,42 @@ def test_a_chart_loads_only_the_letters_it_needs(page):
     assert page.evaluate(fonts) == 1
 
 
+def test_the_font_of_a_chart_arrives_late(watched, configure, goto):
+    def answer(route):
+        time.sleep(0.4)
+        route.continue_()
+
+    configure(DASHBOARD_CALLBACK="example.dashboard.dashboard")
+    data.fill()
+    watched.route("**/inter-latin.*woff2", answer)
+    watched.add_init_script("""
+        new MutationObserver((_, observer) => {
+            if (!document.querySelector('canvas[data-drawn]')) return;
+            const { fontFamily } = getComputedStyle(document.body);
+            window.fontWasThere = document.fonts.check(`12px ${fontFamily}`, 'a');
+            observer.disconnect();
+        }).observe(document, { subtree: true, childList: true, attributes: true });
+    """)
+    page = goto()
+    expect(page.get_by_role("img", name="Orders by week")).to_have_attribute("data-drawn", "true")
+    assert page.evaluate("fontWasThere")
+
+
+def test_a_stylesheet_that_never_arrives(watched, configure, goto):
+    configure(DASHBOARD_CALLBACK="example.dashboard.dashboard")
+    data.fill()
+    watched.route(
+        "**/admin/",
+        lambda route: route.fulfill(
+            response=(answer := route.fetch()),
+            body=answer.text().replace("</head>", '<link rel="stylesheet" href="/x.css" disabled></head>'),
+        ),
+    )
+    page = goto()
+    expect(page.locator("html[data-ready]")).to_have_count(1)
+    expect(page.get_by_role("img", name="Orders by week")).to_have_attribute("data-drawn", "true")
+
+
 def test_a_stylesheet_that_arrives_late(watched, configure, goto):
     """Safari does not wait for it before it runs the script."""
 

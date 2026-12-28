@@ -5,6 +5,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from .colors import NUMBER
 from .errors import ThemeError
 from .palette import accent_tokens, neutral_tokens, scale_of, status_tokens
 
@@ -16,7 +17,7 @@ _HEX_COLOR = re.compile(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\Z", re.IGNO
 _CHANNELS = re.compile(r"\d{1,3}[\s,]+\d{1,3}[\s,]+\d{1,3}\Z")
 _REFERENCE = re.compile(r"var\(--[a-z0-9-]+\)\Z", re.IGNORECASE)
 _NAME = re.compile(r"[a-z]+\Z", re.IGNORECASE)
-_LENGTH = re.compile(r"(?:0|\d*\.?\d+(?:px|rem|em))\Z")
+_LENGTH = re.compile(rf"(?:0|{NUMBER}(?:px|rem|em))\Z")
 
 STATUS = ("danger", "warning", "info", "success")
 COLORS = ("primary", "base", *STATUS)
