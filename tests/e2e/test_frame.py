@@ -1,0 +1,137 @@
+import re
+
+import pytest
+from django import VERSION
+from playwright.sync_api import expect
+
+# A browser that stores nothing, as in some private windows
+REFUSE = "() => { Storage.prototype.setItem = () => { throw new DOMException('', 'QuotaExceededError'); }; }"
+
+
+def test_sign_in(watched, live_server, superuser):
+    watched.goto(f"{live_server.url}/admin/")
+    watched.get_by_label("Username").fill("boss")
+    watched.get_by_label("Password").fill("secret")
+    watched.get_by_role("button", name="Log in").click()
+    expect(watched.get_by_role("heading", name="Site administration")).to_be_visible()
+
+
+def test_colour_scheme_is_remembered(goto):
+    page = goto()
+    root = page.locator("html")
+    page.emulate_media(color_scheme="light")
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("menuitem", name="Dark").click()
+    expect(root).to_have_attribute("data-mode", "dark")
+    page.reload()
+    expect(root).to_have_attribute("data-mode", "dark")
+
+
+def test_colour_scheme_can_be_chosen_when_nothing_is_stored(goto):
+    page = goto()
+    root = page.locator("html")
+    page.emulate_media(color_scheme="light")
+    page.evaluate(REFUSE)
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("menuitem", name="Dark").click()
+    expect(root).to_have_attribute("data-mode", "dark")
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("menuitem", name="Light").click()
+    expect(root).to_have_attribute("data-mode", "light")
+
+
+def test_sidebar_is_remembered(goto):
+    page = goto()
+    page.emulate_media(reduced_motion="reduce")
+    sidebar = page.locator("#sidebar")
+    title = page.locator("#nav-sidebar a", has_text="Books").locator("span")
+    toggle = page.get_by_role("button", name="Toggle navigation")
+    expect(sidebar).to_have_css("width", "260px")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    toggle.click()
+    expect(sidebar).to_have_css("width", "57px")
+    expect(title).to_have_css("width", "0px")
+    page.reload()
+    expect(sidebar).to_have_css("width", "57px")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    toggle.click()
+    expect(sidebar).to_have_css("width", "260px")
+    expect(title).not_to_have_css("width", "0px")
+
+
+def test_the_narrow_sidebar_still_leads_everywhere(goto):
+    page = goto()
+    page.get_by_role("button", name="Toggle navigation").click()
+    page.locator("#nav-sidebar").get_by_role("link", name="Genres").click()
+    expect(page).to_have_url(re.compile("/library/genre/$"))
+    page.locator("#sidebar").get_by_role("button", name="Search").click()
+    expect(page.get_by_role("dialog", name="Search")).to_be_visible()
+
+
+def test_a_record_can_be_added_from_every_page(goto):
+    page = goto("library/book/")
+    page.locator(".header-tools").get_by_role("button", name="Add").click()
+    page.get_by_role("menuitem", name="Genre").click()
+    expect(page).to_have_url(re.compile("/library/genre/add/$"))
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("path", ["", "book/", "book/?o=5", "book/{pk}/change/", "book/{pk}/delete/"])
+def test_pages_fit_the_window(goto, library, path, width):
+    page = goto()
+    page.set_viewport_size({"width": width, "height": 800})
+    goto(f"library/{path}".format(pk=library.pk))
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+
+
+def test_sidebar_is_a_drawer_on_phones(goto):
+    page = goto()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.reload()
+    link = page.locator("#sidebar").get_by_role("link", name="Books")
+    expect(link).not_to_be_in_viewport()
+    page.get_by_role("button", name="Toggle navigation").click()
+    link.click()
+    expect(page).to_have_url(re.compile("/library/book/$"))
+
+
+def test_filter_of_the_sidebar(goto, configure):
+    configure(SIDEBAR={"show_search": True, "show_all_applications": True})
+    page = goto()
+    groups = page.locator("#sidebar [role=group]")
+    page.locator("#nav-filter").fill("genr")
+    expect(groups.get_by_role("link", name="Genres")).to_be_visible()
+    expect(groups.get_by_role("link", name="Books")).to_be_hidden()
+    expect(groups.get_by_role("link", name="Users")).to_be_hidden()
+    page.locator("#nav-filter").fill("")
+    expect(groups.get_by_role("link", name="Users")).to_be_visible()
+
+
+def test_the_tests_notice_violations_of_the_policy(goto):
+    if VERSION < (6, 0):
+        pytest.skip("Django has no policy")
+    page = goto()
+    with page.expect_console_message(lambda message: re.search("Content.Security.Policy", message.text)):
+        page.evaluate("document.head.append(Object.assign(document.createElement('script'), {text: '1'}))")
+    page.problems.clear()
+
+
+def test_user_menu(goto):
+    page = goto()
+    page.get_by_role("button", name="Account").click()
+    page.get_by_role("menuitem", name="Log out").click()
+    expect(page.get_by_text("Thanks for spending some quality time")).to_be_visible()
+
+
+def test_the_colour_scheme_beside_the_picture_of_the_login_page(watched, live_server, configure, db):
+    configure(LOGIN={"image": "/static/kumo_admin/img/select.svg"})
+    for language in ("en", "ar"):
+        cookie = {"name": "django_language", "value": language, "url": live_server.url}
+        watched.context.add_cookies([cookie])
+        watched.goto(f"{live_server.url}/admin/login/")
+        expect(watched.locator("html")).to_have_attribute("dir", "rtl" if language == "ar" else "ltr")
+        picture = watched.locator(".login-image").bounding_box()
+        tools = watched.locator(".header-tools").bounding_box()
+        assert not picture["x"] <= tools["x"] + tools["width"] / 2 <= picture["x"] + picture["width"], (
+            language
+        )
