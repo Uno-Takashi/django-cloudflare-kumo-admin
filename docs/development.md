@@ -76,12 +76,12 @@ Build after every change in `frontend/src` or `frontend/kumo`:
 
 - `kumo/parts.mjs` lists the components of Kumo and the selectors of this theme that get their rules. `kumo/extract.mjs`
   renders them and writes `src/generated/kumo.css`. `kumo/tokens.mjs` writes Kumo's variables to `src/generated/tokens.css`.
-- `src/` has the CSS of the theme, on top of these rules.
+- `src/` has the CSS of the theme, on top of these rules. `src/motion.css` has all that moves.
 - `kumo/looks.mjs` puts the real components and the parts of the theme on two pages, which `tests/e2e/test_looks.py` compares.
 - The build also writes the icons, the colours, the fonts and `THIRD_PARTY_NOTICES.md`.
 
-After an update of Kumo, read what changed in `src/generated/`. The build stops when Kumo no longer has a class that
-`parts.mjs` names.
+After an update of Kumo, read what changed in `src/generated/`. The build stops when Kumo no longer has a class or
+a constant that `parts.mjs` names.
 
 ## Translations
 

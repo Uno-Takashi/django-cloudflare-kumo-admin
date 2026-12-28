@@ -7,7 +7,18 @@ import re
 from collections.abc import Mapping
 
 from ._palettes import NEUTRALS, PALETTES
-from .colors import WHITE, Channels, channels_of, contrast, hexadecimal, hue_of, shade, tone_of
+from .colors import (
+    WHITE,
+    Channels,
+    channels_of,
+    contrast,
+    hexadecimal,
+    hue_of,
+    layer,
+    luminance,
+    shade,
+    tone_of,
+)
 from .errors import ThemeError
 
 Tokens = dict[str, str]
@@ -18,6 +29,7 @@ _STEPS = ("600", "700", "800", "900", "950", "500", "400", "300", "200", "100", 
 _NAME = re.compile(r"[a-z][a-z _-]*\Z", re.IGNORECASE)
 # The darkest ground of a text on a light page, and the lightest one on a dark page
 _GROUNDS = (channels_of(f"oklch({NEUTRALS['color-kumo-tint'][0]}% 0 0)"), channels_of("oklch(26.9% 0 0)"))
+_TINT = 0.12
 
 
 def scale_of(value: object) -> Scale:
@@ -61,8 +73,8 @@ def _under_the_pointer(color: Channels) -> Channels:
     return shade(hue_of(color), tone - 8 if tone > 8 else tone + 8)
 
 
-def _links(scale: Scale) -> tuple[str, str]:
-    light, dark = _GROUNDS
+def _links(scale: Scale, grounds: tuple[Channels, Channels] = _GROUNDS) -> tuple[str, str]:
+    light, dark = grounds
     return (
         hexadecimal(_readable(scale, light, "800", "900", "700", "600")),
         hexadecimal(_readable(scale, dark, "400", "300", "200")),
@@ -97,9 +109,15 @@ def status_tokens(name: str, scale: Scale) -> tuple[Tokens, Tokens]:
     shared = {
         f"--color-kumo-{name}": hexadecimal(mark),
         f"--{name}-fill": hexadecimal(_readable(scale, WHITE, "600", "700", "800")),
-        f"--color-kumo-{name}-tint": f"color-mix(in oklab, {hexadecimal(mark)} 12%, transparent)",
+        f"--color-kumo-{name}-tint": f"color-mix(in oklab, {hexadecimal(mark)} {_TINT:.0%}, transparent)",
     }
-    return tuple({**shared, f"--text-color-kumo-{name}": text} for text in _links(scale))  # type: ignore[return-value]
+    # The text of a message stands on this tint, the text below a field on the page.
+    light, dark = _GROUNDS
+    grounds = (
+        min(light, layer(mark, _TINT, light), key=luminance),
+        max(dark, layer(mark, _TINT, dark), key=luminance),
+    )
+    return tuple({**shared, f"--text-color-kumo-{name}": text} for text in _links(scale, grounds))  # type: ignore[return-value]
 
 
 def neutral_tokens(scale: Scale) -> tuple[Tokens, Tokens]:

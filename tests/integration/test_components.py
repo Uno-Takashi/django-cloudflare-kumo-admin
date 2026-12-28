@@ -228,6 +228,15 @@ def test_dashboard(admin, configure):
     assert "Revenue by week" not in admin.get("/admin/").text
 
 
+def test_the_dashboard_of_the_example_hides_orders_from_others(client, configure, django_user_model):
+    configure(DASHBOARD_CALLBACK="example.dashboard.dashboard")
+    clerk = django_user_model.objects.create_user("clerk", is_staff=True)
+    client.force_login(clerk)
+    assert "Revenue" not in client.get("/admin/").text
+    clerk.user_permissions.add(Permission.objects.get(codename="view_order"))
+    assert "Revenue" in client.get("/admin/").text
+
+
 def test_own_page_of_a_model(client, admin, django_user_model):
     response = admin.get("/admin/shop/order/report/")
     assert "<h1>Report</h1>" in response.text

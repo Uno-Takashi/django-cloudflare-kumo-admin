@@ -94,6 +94,7 @@ include = [
     "/tests",
     "/frontend/src",
     "/frontend/kumo",
+    "/frontend/licenses",
     "/frontend/*.mjs",
     "/frontend/package*.json",
     "/docs",
