@@ -245,7 +245,7 @@ kbd {
 
   > [popover] {
     position: fixed;
-    inset: auto;
+    inset: 0 auto auto 0;
     max-block-size: min(24rem, 70dvh);
     max-inline-size: min(24rem, calc(100vw - 1rem));
     min-inline-size: 9rem;

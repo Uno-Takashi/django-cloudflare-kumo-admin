@@ -33,8 +33,9 @@
   --button-hover-bg: var(--color-kumo-brand-hover);
   --default-button-bg: var(--primary);
   --default-button-hover-bg: var(--color-kumo-brand-hover);
-  --close-button-bg: var(--selected);
-  --close-button-hover-bg: var(--hover);
+  --secondary: var(--primary);
+  --close-button-bg: var(--color-neutral-600, oklch(43.9% 0 0));
+  --close-button-hover-bg: var(--color-neutral-700, oklch(37.1% 0 0));
   --delete-button-bg: var(--danger-fill);
   --delete-button-hover-bg: color-mix(in oklch, var(--danger-fill), black 10%);
   --object-tools-fg: var(--foreground);
@@ -113,6 +114,51 @@ div.breadcrumbs {
 }
 .deletelink:not(.button) {
   color: var(--danger);
+}
+/* Other apps load Django's `forms.css` and `widgets.css` again. These parts would be too small or hard to read. */
+.submit-row > :is(.closelink, .deletelink, .cancel-link) {
+  display: inline-flex !important;
+  block-size: var(--control-height) !important;
+  padding: 0 var(--space-3) !important;
+}
+.selector-chosen-title {
+  background: var(--elevated) !important;
+
+  &,
+  label {
+    color: var(--muted-foreground) !important;
+  }
+}
+/* django-parler has no text for it. */
+.parler-language-tabs .deletelink {
+  background: url("../img/delete.svg") center / 1rem no-repeat;
+}
+
+/* django-admin-rangefilter: the shortcuts stand below the fields, and each label above its field. */
+.admindatefilter {
+  .datetimeshortcuts {
+    position: static !important;
+    padding: 0 !important;
+  }
+  .datetime > span > label {
+    inline-size: 100%;
+    padding-block: 0 !important;
+  }
+}
+:is(.admindatefilter, .numericrangefilter) .controls {
+  display: flex;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* Rows of stacked inlines and tables from templates without our own elements */
+.inline-related:not(:has(> .inline-fields)) > h3 {
+  margin-block: var(--space-4) var(--space-2);
+}
+:where(table#change-history, #change-history > table, .module #results > table) {
+  :where(th, td) {
+    padding: var(--space-2) var(--space-3);
+  }
 }
 
 /* Forms on pages without own templates: password reset, other apps */

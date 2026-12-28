@@ -445,8 +445,9 @@
   };
 
   // Tabs: the open one is part of the address, so a link or the way back leads to it. A browser scrolls to an address
-  // that is only the id of a panel, and the message after saving would be out of sight.
+  // that is only the id of a panel, and the message after saving would be out of sight. Other apps have tabs of their own.
   const setUpTabs = () => {
+    const LIST = ':is(.form-tabs, .fieldset-tabs) > [role="tablist"]';
     const slideMark = (from, to) => {
       if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const [start, end] = [from, to].map((tab) => tab.getBoundingClientRect());
@@ -464,7 +465,7 @@
       }
     };
     document.addEventListener('click', (event) => {
-      const tab = event.target.closest('[role="tab"]');
+      const tab = event.target.closest(`${LIST} > [role="tab"]`);
       if (!tab) return;
       const last = $('[aria-selected="true"]', tab.parentElement);
       openTab(tab);
@@ -472,7 +473,7 @@
       history.replaceState(history.state, '', `#tab=${tab.getAttribute('aria-controls')}`);
     });
     document.addEventListener('keydown', (event) => {
-      const list = event.target.closest('[role="tablist"]');
+      const list = event.target.closest(LIST);
       if (!list) return;
       const keys = root.dir === 'rtl' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
       const tab = neighbourOf(event, $$('[role="tab"]', list), ...keys);
@@ -487,9 +488,8 @@
       }
     };
     const panel = linked();
-    if (panel?.matches('[role="tabpanel"]') && !$('.errornote')) {
-      openTab($(`[role="tab"][aria-controls="${CSS.escape(panel.id)}"]`));
-    }
+    const tab = panel && $(`${LIST} > [aria-controls="${CSS.escape(panel.id)}"]`);
+    if (tab && !$('.errornote')) openTab(tab);
   };
 
   // Select2 tells only jQuery about a change.
@@ -731,7 +731,7 @@
     };
 
     // After a mistake the rows come back in their old order, but with the new numbers.
-    if ($('.errornote')) {
+    const sort = () => {
       const number = (row) => (Number(numberOf(row).value) || 0) * (isDescending ? -1 : 1);
       const sorted = rows().sort((a, b) => number(a) - number(b)).map(unit);
       const places = rows().map((row) => {
@@ -740,7 +740,12 @@
         return place;
       });
       places.forEach((place, index) => place.replaceWith(...sorted[index]));
-    }
+    };
+    if ($('.errornote')) sort();
+    // The browser may give the fields their numbers back when the user returns to the page.
+    addEventListener('pageshow', () => {
+      if (rows().map(numberOf).some(({ value, defaultValue }) => value !== defaultValue)) sort();
+    });
 
     ordered.addEventListener('keydown', (event) => {
       if (!event.target.matches('.drag-handle') || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
@@ -850,6 +855,18 @@
     line: { borderWidth: 2, borderJoinStyle: 'round' },
     point: { radius: radiusOf, hoverRadius: 4, hoverBackgroundColor: colorOf, hoverBorderColor: colorOf },
   };
+  // What the tooltip shows: every value at the place of the nearest one. Series of points may have different places.
+  const findPlace = (chart, event, options, isFinal) => {
+    const [nearest] = Chart.Interaction.modes.nearest(chart, event, options, isFinal);
+    if (!nearest) return [];
+    const placeOf = ({ controller, iScale }, index) => controller.getParsed(index)?.[iScale.axis];
+    const place = placeOf(chart.getDatasetMeta(nearest.datasetIndex), nearest.index);
+    return chart.getSortedVisibleDatasetMetas().flatMap((meta) =>
+      meta.data.flatMap((element, index) =>
+        element.skip || placeOf(meta, index) !== place ? [] : [{ element, datasetIndex: meta.index, index }],
+      ),
+    );
+  };
   // Room between the legend and the chart
   const legendRoom = {
     id: 'legendRoom',
@@ -878,7 +895,19 @@
     const { labels, datasets } = JSON.parse(canvas.dataset.chart);
     const options = JSON.parse(canvas.dataset.options);
     const setting = (name) => datasets.find((dataset) => name in dataset)?.[name];
-    const suffix = setting('suffixYAxis');
+    const isSideways = options.indexAxis === 'y';
+    const [across, up] = isSideways ? ['y', 'x'] : ['x', 'y'];
+    const unitOf = (name) =>
+      datasets.find((dataset) => dataset.suffixYAxis && (dataset[`${up}AxisID`] ?? up) === name)?.suffixYAxis;
+    const inUnits = (name) => ({
+      ticks: {
+        callback(value, ...rest) {
+          if (this.type === 'category') return this.getLabelForValue(value);
+          const text = Chart.Ticks.formatters.numeric.call(this, value, ...rest);
+          return unitOf(name) ? `${text} ${unitOf(name)}` : text;
+        },
+      },
+    });
     const text = { color: 'var(--foreground)' };
     const line = { color: 'var(--color-kumo-hairline)' };
     const rtl = root.dir === 'rtl';
@@ -886,15 +915,12 @@
     const values = {
       grid: line,
       border: { display: false },
-      ticks: {
-        maxTicksLimit: 6,
-        callback(value, ...rest) {
-          const text = Chart.Ticks.formatters.numeric.call(this, value, ...rest);
-          return suffix ? `${text} ${suffix}` : text;
-        },
-      },
+      ticks: { maxTicksLimit: 6, ...inUnits(up).ticks },
     };
-    const isSideways = options.indexAxis === 'y';
+    const others = Object.entries(options.scales ?? {}).map(([name, scale]) => [
+      name,
+      unitOf(name) ? merge(inUnits(name), scale) : scale,
+    ]);
     const axis = (name, ...parts) => [...parts, options.scales?.[name]].reduce(merge, { display: true, ticks: { padding: 8 } });
     return {
       type,
@@ -906,8 +932,8 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
         ...options,
+        interaction: merge({ mode: 'place', axis: across, intersect: false }, options.interaction),
         datasets: merge({ bar: { maxBarThickness: 24 } }, options.datasets),
         elements: merge(ELEMENTS, options.elements),
         plugins: merge(
@@ -936,7 +962,7 @@
           options.plugins,
         ),
         scales: {
-          ...options.scales,
+          ...Object.fromEntries(others),
           x: axis('x', isSideways ? values : places, {
             display: setting('displayXAxis'),
             ticks: { maxTicksLimit: setting('maxTicksXLimit') },
@@ -954,10 +980,10 @@
     const settings = inColours(config, probe);
     // With forced colours all series would look the same.
     probe.style.forcedColorAdjust = 'none';
-    const chart = new Chart(canvas, { ...settings, data: inColours(data, probe) });
+    settings.data = inColours(data, probe);
     probe.remove();
+    canvas.chart = new Chart(canvas, settings);
     canvas.dataset.drawn = 'true';
-    return Object.assign(canvas, { chart }).chart;
   };
   const drawCharts = async () => {
     const charts = $$('canvas[data-chart]');
@@ -969,11 +995,19 @@
     await Promise.all([load(charts[0].dataset.script), font]);
     Object.assign(Chart.defaults, { animation: false, locale: root.lang });
     Chart.defaults.font.family = fontFamily;
-    let drawn = charts.map(drawChart);
-    document.addEventListener('kumo-admin:themechange', () => {
-      for (const chart of drawn) chart.destroy();
-      drawn = charts.map(drawChart);
-    });
+    Chart.Interaction.modes.place = findPlace;
+    const draw = () => {
+      for (const canvas of charts) {
+        try {
+          Chart.getChart(canvas)?.destroy();
+          drawChart(canvas);
+        } catch (error) {
+          console.error(error); // The options of a project. The other charts do not depend on them.
+        }
+      }
+    };
+    draw();
+    document.addEventListener('kumo-admin:themechange', draw);
   };
 
   // The buttons of a form cover a field below them. Safari leaves it there if it is in the window at all.

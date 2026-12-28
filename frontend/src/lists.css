@@ -407,7 +407,8 @@ dialog.sheet {
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 }
-.filter {
+/* Filters of other apps have only the attribute, which is in Django's template. */
+:is(.filter, [data-filter-title]) {
   margin-inline: calc(var(--space-4) * -1);
   padding-inline: var(--space-4);
 
