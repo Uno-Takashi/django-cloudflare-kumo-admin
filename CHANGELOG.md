@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/django-cloudflare-kumo-admin/blob/main/specs/001-kumo-admin-theme/contracts/public-api.md) promises.
 
-## Unreleased
+## 1.0.0 (2026-12-29)
 
 The first version.
 
