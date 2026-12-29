@@ -35,10 +35,8 @@ languages, light and dark. Saving and running actions need a server, so they do 
 
 ## 💾 Installation
 
-Not released yet. Until then:
-
 ```bash
-pip install git+https://github.com/Uno-Takashi/django-cloudflare-kumo-admin
+pip install django-cloudflare-kumo-admin
 ```
 
 Put it **before** `django.contrib.admin`:
