@@ -169,7 +169,7 @@ the classes or constants that they come from.
 |---|---|---|
 | Menus, calendar, clock | 150 ms from 95 % and transparent, growing from the button | The same, with `@starting-style` |
 | Dialogs, command search | 150 ms from 90 % and transparent; the page behind fades in 150 ms | The same |
-| Panel of the filters | 200 ms; on a phone 450 ms from below, `cubic-bezier(0.32, 0.72, 0, 1)` | The same; on a wide screen it comes from the side, where it stays |
+| Panel of the filters | 200 ms; on a phone 450 ms from below, `cubic-bezier(0.32, 0.72, 0, 1)` | A card that comes from the side on every screen in 200 ms, along the same curve |
 | Tabs | The mark glides and changes its width, 200 ms | The same, with the Web Animations API |
 | Folding parts | Height and opacity in 100 ms, the arrow turns by 180° | `<details>` with `interpolate-size` |
 | Sidebar | 250 ms, `cubic-bezier(0.77, 0, 0.175, 1)`; icons stay, names of groups become lines, arrows turn in 200 ms | The same |

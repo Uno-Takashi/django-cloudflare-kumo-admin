@@ -79,18 +79,16 @@ def test_the_sidebar_narrows_and_its_icons_stay(goto):
     assert after["x"] + after["width"] / 2 == pytest.approx(28, abs=0.5)
 
 
-@pytest.mark.parametrize(("width", "time", "start"), [(1280, 200, "100%"), (390, 450, "0px 100%")])
-def test_filters_slide_in(goto, width, time, start):
+@pytest.mark.parametrize("width", [1280, 390])
+def test_filters_slide_in(goto, width):
     page = goto("shop/order/")
     page.set_viewport_size({"width": width, "height": 800})
     found = moves(page, "document.querySelector('#changelist-filter-sheet').showModal()")
-    assert found["changelist-filter-sheet", "translate"][0] == time
-    assert found["changelist-filter-sheet", "translate"][1]["translate"] == start
+    assert found["changelist-filter-sheet", "translate"][0] == 200
+    assert found["changelist-filter-sheet", "translate"][1]["translate"] == "calc(100% + 16px)"
     page.evaluate("Promise.all(document.getAnimations().map(({ finished }) => finished))")
     box = page.locator("#changelist-filter-sheet").bounding_box()
-    assert (box["x"] + box["width"], box["y"] + box["height"]) == (width, 800)
-    if width == 390:
-        assert (box["x"], box["height"] <= 0.85 * 800) == (0, True)
+    assert (box["x"] + box["width"], box["y"] + box["height"]) == (width - 16, 800 - 16)
 
 
 def test_a_part_opens_line_by_line(goto, library):
