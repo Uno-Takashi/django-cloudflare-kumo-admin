@@ -52,9 +52,9 @@ dialog[open]::backdrop {
   }
 }
 
-/* The filters: from the side, and from below on a phone */
+/* The filters: from the side */
 dialog.sheet {
-  --away: 100% 0;
+  --away: calc(100% + 1rem) 0;
   --time: 200ms;
   transition:
     translate var(--time) cubic-bezier(0.32, 0.72, 0, 1),
@@ -62,7 +62,7 @@ dialog.sheet {
     overlay var(--time) allow-discrete;
 
   &:dir(rtl) {
-    --away: -100% 0;
+    --away: calc(-100% - 1rem) 0;
   }
   &:not([open]) {
     translate: var(--away);
@@ -72,17 +72,6 @@ dialog.sheet {
   }
   &::backdrop {
     transition-duration: 200ms;
-  }
-  @media (width <= 40rem) {
-    --away: 0 100%;
-    --time: 450ms;
-
-    &:dir(rtl) {
-      --away: 0 100%;
-    }
-    &::backdrop {
-      transition-duration: 450ms;
-    }
   }
 }
 

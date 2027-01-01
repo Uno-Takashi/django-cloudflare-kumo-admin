@@ -12,6 +12,10 @@
       align-items: start;
     }
   }
+  /* A project can fill the template block `filters` with something else. That stays below the list. */
+  &:not(:has(#changelist-filter-sheet)) #changelist-filter-button {
+    display: none;
+  }
 }
 .changelist-main {
   display: flex;
@@ -346,9 +350,17 @@
 }
 
 /* Filters, in a drawer or beside the list */
+.filter-panel {
+  position: relative;
+
+  @media (width < 80rem) and (scripting: enabled) {
+    &:has(~ #changelist-filter-sheet) {
+      display: none;
+    }
+  }
+}
 #changelist-filter {
   display: block;
-  scroll-margin-block-start: 3rem;
   padding-block: 0;
 }
 #changelist-filter-extra-actions {
@@ -357,16 +369,21 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
 }
+#changelist-filter-results {
+  position: absolute;
+  inset: 0 0 auto;
+}
 dialog.sheet {
-  inset-block: 0;
-  inset-inline: auto 0;
-  inline-size: min(100%, 24rem);
+  inset-block: var(--space-4) auto;
+  inset-inline: auto var(--space-4);
+  inline-size: min(100% - 2rem, 20rem);
   max-inline-size: none;
-  block-size: 100dvh;
+  block-size: calc(100dvh - 2rem);
   max-block-size: none;
   margin: 0;
   color: var(--foreground);
   background-color: var(--card);
+  border-radius: var(--radius-xl);
   box-shadow: 0 0 0 1px var(--border), 0 0 2rem rgb(0 0 0 / 0.1);
 
   flex-direction: column;
@@ -390,21 +407,10 @@ dialog.sheet {
     padding: var(--space-4);
     border-block-start: 1px solid var(--border);
   }
-  > #changelist-filter-results {
-    position: absolute;
-    inset: 0 0 auto;
-  }
   > [command="close"] {
     position: absolute;
     inset-block-start: 0.875rem;
     inset-inline-end: var(--space-3);
-  }
-  @media (width <= 40rem) {
-    inset: auto 0 0;
-    inline-size: 100%;
-    block-size: auto;
-    max-block-size: 85dvh;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 }
 /* Filters of other apps have only the attribute, which is in Django's template. */
