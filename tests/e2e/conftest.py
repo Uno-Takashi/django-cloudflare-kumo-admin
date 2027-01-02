@@ -15,8 +15,12 @@ from django.utils.timezone import make_aware
 from example.library.models import Author, Book, Copy, Genre, Loan, Review
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 
-# A script of Django 5.2 listens to `unload`, which Chrome no longer supports.
-IGNORED = "unload is not allowed"
+IGNORED = (
+    # A script of Django 5.2 listens to `unload`, which Chrome no longer supports.
+    "unload is not allowed",
+    # NS_BINDING_ABORTED: Firefox was still loading a font when the page was left.
+    "status=2152398850",
+)
 # Milliseconds. Several browsers at once can be slow.
 PATIENCE = 15_000
 expect.set_options(timeout=PATIENCE)
@@ -93,7 +97,7 @@ def watched(browser: Browser, wait_for_server):
     yield page
     context.close()
     wait_for_server()
-    assert [problem for problem in problems if IGNORED not in problem] == []
+    assert [problem for problem in problems if not any(text in problem for text in IGNORED)] == []
 
 
 @pytest.fixture

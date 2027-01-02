@@ -16,9 +16,8 @@ RUNNING = """() => document.getAnimations().map((change) => ({
 def moves(page, action: str) -> dict:
     """What `action` sets in motion: `{(part, property): (milliseconds, first frame)}`."""
     expect(page.locator("html[data-ready]")).to_be_attached()
-    found = page.evaluate(
-        f"async () => {{ {action}; await new Promise(requestAnimationFrame); return ({RUNNING})(); }}"
-    )
+    # At once: on a slow computer a change can be over before the next frame.
+    found = page.evaluate(f"() => {{ {action}; return ({RUNNING})(); }}")
     return {
         (f"{change['part']}{change['pseudo'] or ''}", change["name"]): (change["time"], change["from"])
         for change in found
