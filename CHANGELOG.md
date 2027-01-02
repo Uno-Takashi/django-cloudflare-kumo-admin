@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/django-cloudflare-kumo-admin/blob/main/specs/001-kumo-admin-theme/contracts/public-api.md) promises.
 
+## Unreleased
+
+- Inter 6.0.2: the narrow space in French numbers, and accents that are characters of their own, now come with the files
+  for Latin letters. Pages no longer load the file with the symbols for them
+
 ## 1.1.0 (2027-01-01)
 
 - In windows narrower than 1280 pixels, filters that stand beside a list (`list_filter_sheet = False`, and admin classes
